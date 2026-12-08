@@ -130,6 +130,7 @@ export function OrderView({
     <>
       <OrderPicture
         picture={chosen.picture}
+        photo={chosen.photo}
         alt={chosen.pictureAlt}
         caption={`${chosen.name} · ${chosen.sizeLabel}`}
       />

@@ -60,6 +60,7 @@ const productsBody = {
                   { name: "Scent", value: "Saffron Amber" },
                   { name: "Size", value: "50 mL" },
                 ],
+                image: null,
               },
             ],
           },
@@ -181,7 +182,7 @@ describe("the cached catalog", () => {
     expect(catalog.items.map((i) => i.name)).toEqual(["Saffron Amber"]);
     const [call] = cacheCalls;
     expect(call?.fn.length).toBe(0);
-    expect(call?.keyParts).toEqual(["order-catalog", "1", "2026-10", "heirloom.myshopify.com"]);
+    expect(call?.keyParts).toEqual(["order-catalog", "2", "2026-10", "heirloom.myshopify.com"]);
     expect(JSON.stringify(call?.keyParts)).not.toContain(TOKEN);
   });
 
@@ -190,6 +191,47 @@ describe("the cached catalog", () => {
     await expect(getCatalog()).rejects.toThrow("ACCESS_DENIED");
     expect(console.error).toHaveBeenCalledWith(
       expect.stringContaining("[order] Shopify OrderProducts → errors: ACCESS_DENIED"),
+    );
+  });
+
+  it("names a scent not on /scents, and says when it has no photo of its own", async () => {
+    const info = vi.spyOn(console, "info").mockImplementation(() => undefined);
+    const newScent = (id: number, title: string, image: unknown) => ({
+      title,
+      variants: {
+        pageInfo: { hasNextPage: false },
+        nodes: [
+          {
+            id: `gid://shopify/ProductVariant/${String(id)}`,
+            availableForSale: true,
+            price: { amount: "36.0", currencyCode: "USD" },
+            selectedOptions: [{ name: "Size", value: "30 mL" }],
+            image,
+          },
+        ],
+      },
+    });
+    const ember = {
+      url: "https://cdn.shopify.com/s/files/1/0551/4566/0472/files/winter-ember.jpg?v=1765152000",
+      altText: null,
+      width: 1008,
+      height: 889,
+    };
+    respond({
+      data: {
+        products: {
+          pageInfo: { hasNextPage: false },
+          nodes: [newScent(2, "Winter Ember", ember), newScent(3, "Cedar Smoke", null)],
+        },
+      },
+    });
+    const catalog = await getCatalog();
+    expect(catalog.items.map((i) => i.photo?.url ?? null)).toEqual([ember.url, null]);
+    expect(info).toHaveBeenCalledWith(
+      "[order] Not on /scents, so listed last, with a photo from Shopify: Winter Ember",
+    );
+    expect(console.warn).toHaveBeenCalledWith(
+      "[order] Shown with the generic picture — not on /scents, and no photo of its own in Shopify: Cedar Smoke (no photo in Shopify)",
     );
   });
 });

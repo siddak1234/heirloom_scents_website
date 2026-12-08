@@ -196,7 +196,10 @@ them.
       checkout
 - [x] Server-side only, with the Headless channel's private token in Vercel
       (`SHOPIFY_STORE_DOMAIN`, `SHOPIFY_STOREFRONT_PRIVATE_TOKEN`). No browser
-      call to Shopify, so no Content-Security-Policy change
+      call to Shopify's API
+- [x] A scent `/scents` doesn't name shows its photo from Shopify, matted and
+      cropped like the bottle photographs; the browser loads it from
+      `cdn.shopify.com`, the one origin added to the CSP, for images only
 - [x] Every order capped at one 16 fl oz parcel, read from each bottle's
       Shopify "Size" option
 - [x] "Opening soon" until both values exist — the page ships live before the

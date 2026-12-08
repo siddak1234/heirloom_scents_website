@@ -178,6 +178,14 @@ OrderView ── Add / Update / Remove ──> actions.ts ──> lib/shopify-ap
 Shopify is the catalog, the cart's store and the checkout; this app is the page
 in front of them and never holds a payment detail.
 
+The bottle beside the scents is the site's own photograph for a scent on
+`/scents`. A scent Shopify sells that `/scents` doesn't name shows its photo
+from Shopify, matted and cropped to the bottle photographs' shape, and loaded
+by the browser straight from `cdn.shopify.com` — the one Shopify origin the
+Content-Security-Policy admits, for images only. A photo that another scent
+shows too is passed over for the generic picture: Shopify gives a variant with
+no photo of its own the product's main one.
+
 | File                         | Runs on | Does                                                                                                  |
 | ---------------------------- | ------- | ----------------------------------------------------------------------------------------------------- |
 | `schema.ts`                  | both    | What the page and actions exchange — never a cart id or checkout URL — and the form rules, in zod     |
@@ -186,6 +194,7 @@ in front of them and never holds a payment detail.
 | `lib/shopify-api.ts`         | server  | Every Storefront API call: timeouts, HTTP-200 errors, the cached catalog                              |
 | `lib/storefront.ts`          | server  | Pure: response shapes, scent and size matching, what a cart may show, checkout-URL and address checks |
 | `lib/storefront-queries.ts`  | server  | The six GraphQL operations and the pinned API version, with no imports                                |
+| `lib/shopify-image.ts`       | both    | Shopify's CDN: the one image origin taken, and the next/image loader that sizes a photo there         |
 | `lib/session.ts`             | server  | The httpOnly cart cookie, scoped to `/order`, and the buyer's address for Shopify's bot protection    |
 | `lib/parcel.ts`              | both    | The 16 fl oz one-parcel limit, in millilitres                                                         |
 | `components/order-view.tsx`  | client  | The bottle, the scents, quantity and Add to cart; opens the drawer after an add                       |
@@ -247,11 +256,13 @@ answers the six Storefront operations the way the live API was observed to:
 the private token is required, an unknown cart reads as `null`, adding past
 the stock trims and warns, a bottle in the cart that has sold out is held at
 quantity 0 when another is added (Shopify's documented example), and its
-checkout page's "Complete order" deletes the cart. A second server on the same build runs with no Shopify values, so the
+checkout page's "Complete order" deletes the cart. Its variants answer with their product's photo
+when they have none, as Shopify's do, and the suite serves those photos itself,
+so no test reaches Shopify's CDN. A second server on the same build runs with no Shopify values, so the
 suite also sees what production shows before the shop opens. The six GraphQL
 operations were validated against the 2026-10 Storefront schema when written.
 
-535 e2e tests pass across the four projects; the 9 skips are the
+539 e2e tests pass across the four projects; the 9 skips are the
 design-intended ones — the desktop-only rails below `desk`, the phone-only
 checks above it, and the skip link on WebKit, which does not tab to links by
 default.

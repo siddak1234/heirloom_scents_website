@@ -25,11 +25,17 @@
  * its own cart without changing any other test's stock.
  *
  * The catalog, with placeholder prices:
- *   one product with a Scent and a Size option — the site's eight scents, 50 mL
+ *   one product with a Scent and a Size option — the site's eight scents, and
+ *   "Cedar Smoke", which the site has no photo of, all 50 mL
  *     Velvet Coffee  only 2 in stock
  *     Berry Cloud    sold out
  *   "Winter Ember"   a product per scent, 30 mL, which the site has no photo of
  *   "Gift Card"      no Size option, so the site must leave it off the page
+ *
+ * Photos, as Shopify's CDN addresses them (order.spec.ts serves them). As on
+ * Shopify, a variant with no photo of its own answers with its product's main
+ * one: the first product's is Saffron Amber's, so Cedar Smoke shares it, and
+ * Winter Ember's is its own.
  *
  * Two deliberate faults, keyed so parallel tests can't trigger them by accident:
  *   adding exactly 7 Golden Vanilla   → HTTP 503
@@ -53,11 +59,22 @@ const SCENTS = [
   ["Ivory Petals", 4400, 50],
   ["Berry Cloud", 4400, 0],
   ["Velvet Lychee Rose", 5200, 50],
+  ["Cedar Smoke", 4400, 50],
 ];
+
+/** A photo on Shopify's CDN, as the Storefront API describes one. */
+const photo = (file, width, height) => ({
+  url: `https://cdn.shopify.com/s/files/1/0000/0001/files/${file}?v=1765152000`,
+  altText: null,
+  width,
+  height,
+});
+const SAFFRON_PHOTO = photo("saffron-amber.png", 2048, 2048);
 
 const PRODUCTS = [
   {
     title: "Heirloom Scents Eau de Parfum",
+    image: SAFFRON_PHOTO,
     variants: SCENTS.map(([scent, cents, stock], i) => ({
       id: `gid://shopify/ProductVariant/${String(1001 + i)}`,
       cents,
@@ -66,16 +83,19 @@ const PRODUCTS = [
         { name: "Scent", value: scent },
         { name: "Size", value: "50 mL" },
       ],
+      image: scent === "Saffron Amber" ? SAFFRON_PHOTO : null,
     })),
   },
   {
     title: "Winter Ember",
+    image: photo("winter-ember.png", 1008, 889),
     variants: [
       {
         id: "gid://shopify/ProductVariant/2001",
         cents: 3600,
         stock: 50,
         selectedOptions: [{ name: "Size", value: "30 mL" }],
+        image: null,
       },
     ],
   },
@@ -235,6 +255,8 @@ const operations = {
             availableForSale: v.stock > 0,
             price: money(v.cents),
             selectedOptions: v.selectedOptions,
+            // "This field falls back to the product image if no image is available."
+            image: v.image ?? product.image ?? null,
           })),
         },
       })),

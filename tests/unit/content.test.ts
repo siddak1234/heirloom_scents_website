@@ -21,6 +21,21 @@ describe("scent library", () => {
     expect(new Set(SCENTS.map((s) => s.slug)).size).toBe(SCENTS.length);
   });
 
+  /*
+   * /order crops a new scent's photo from Shopify to this shape, so it matches
+   * the bottles beside it. A photograph of another shape would break that.
+   */
+  it("gives every scent a bottle photograph of one shape, the frame for photos from Shopify", () => {
+    const frame = IMAGES["bottle-berry-cloud"];
+    for (const scent of SCENTS) {
+      const asset = IMAGES[scent.image];
+      expect(asset.width / asset.height / (frame.width / frame.height), scent.name).toBeCloseTo(
+        1,
+        3,
+      );
+    }
+  });
+
   it("only pairs scents that exist", () => {
     for (const scent of SCENTS) {
       for (const pairing of scent.pairings) {

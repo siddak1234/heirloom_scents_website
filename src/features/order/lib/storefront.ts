@@ -4,8 +4,9 @@ import { z } from "zod";
 import type { ImageKey } from "@/content/media-manifest";
 import { ORDER_COPY } from "@/content/order";
 import { SCENTS } from "@/content/scents";
-import type { CartView, CartViewLine, Catalog, CatalogItem } from "../schema";
+import type { CartView, CartViewLine, Catalog, CatalogItem, ShopifyPhoto } from "../schema";
 import { MAX_ORDER_ML, parseVolumeMl } from "./parcel";
+import { SHOPIFY_CDN_ORIGIN } from "./shopify-image";
 
 /*
  * The rules half of the Shopify integration: the response shapes, and how they
@@ -22,6 +23,15 @@ type Money = z.infer<typeof moneySchema>;
 const selectedOptionSchema = z.object({ name: z.string(), value: z.string() });
 type SelectedOption = z.infer<typeof selectedOptionSchema>;
 
+/** Shopify gives no width or height for a photo it doesn't host. */
+const imageSchema = z.object({
+  url: z.string(),
+  altText: z.string().nullable(),
+  width: z.number().nullable(),
+  height: z.number().nullable(),
+});
+type ShopifyImage = z.infer<typeof imageSchema>;
+
 export const productsDataSchema = z.object({
   products: z.object({
     pageInfo: z.object({ hasNextPage: z.boolean() }),
@@ -36,6 +46,7 @@ export const productsDataSchema = z.object({
               availableForSale: z.boolean(),
               price: moneySchema,
               selectedOptions: z.array(selectedOptionSchema),
+              image: imageSchema.nullable(),
             }),
           ),
         }),
@@ -102,7 +113,7 @@ const normalise = (s: string) => s.trim().replace(/\s+/g, " ").toLowerCase();
 
 const SCENT_BY_NAME = new Map(SCENTS.map((s) => [normalise(s.name), s]));
 
-/** Scents Shopify lists that the site has no photograph for share this one. */
+/** A scent with no photograph on the site, and no photo of its own in Shopify, is shown with this one. */
 export const FALLBACK_PICTURE: ImageKey = "brand-bottles";
 
 function option(options: readonly SelectedOption[], name: string): string | null {
@@ -162,6 +173,52 @@ function sizeOf(options: readonly SelectedOption[]) {
   return { label, volumeMl: label ? parseVolumeMl(label) : null };
 }
 
+/** A size Shopify measured: a whole number of pixels. */
+const isPixels = (n: number | null): n is number => Number.isInteger(n) && Number(n) > 0;
+
+/**
+ * A photo the page can show: on Shopify's CDN over https — the one origin the
+ * Content-Security-Policy admits — with its size known.
+ */
+function hostedPhoto(image: ShopifyImage): ShopifyPhoto | null {
+  let url: URL;
+  try {
+    url = new URL(image.url);
+  } catch {
+    return null;
+  }
+  const { width, height } = image;
+  if (url.origin !== SHOPIFY_CDN_ORIGIN || !isPixels(width) || !isPixels(height)) return null;
+  return { url: url.href, width, height };
+}
+
+/** Every scent each photo is shown for, by the photo's address. */
+type ScentsByPhoto = ReadonlyMap<string, ReadonlySet<string>>;
+
+type PhotoChoice =
+  | { readonly photo: ShopifyPhoto; readonly alt: string }
+  | { readonly photo: null; readonly why: string };
+
+/**
+ * The photo in Shopify for a scent the site has no photograph of.
+ *
+ * Shopify gives a variant with no photo of its own the product's main one, so
+ * in a product holding several scents one photo can stand for all of them —
+ * and then it is none of theirs. A photo shown for any other scent too is
+ * passed over, rather than show one scent's bottle under another's name.
+ */
+function photoFor(image: ShopifyImage | null, name: string, byPhoto: ScentsByPhoto): PhotoChoice {
+  if (!image) return { photo: null, why: "no photo in Shopify" };
+  const photo = hostedPhoto(image);
+  if (!photo)
+    return { photo: null, why: `its photo isn't on Shopify's CDN (${SHOPIFY_CDN_ORIGIN})` };
+  const others = [...(byPhoto.get(photo.url) ?? [])].filter((other) => other !== name);
+  if (others.length) {
+    return { photo: null, why: `shares its photo in Shopify with ${others.join(", ")}` };
+  }
+  return { photo, alt: image.altText?.trim() || `${name} bottle` };
+}
+
 function formatMoney(money: Money): string {
   return new Intl.NumberFormat("en-US", { style: "currency", currency: money.currencyCode }).format(
     Number(money.amount),
@@ -174,18 +231,32 @@ export interface CatalogReport {
   readonly products: number;
   /** Variants left off the page because their size is missing or unreadable. */
   readonly hidden: readonly string[];
-  /** Shopify names the site has no photograph for. */
-  readonly unknownScents: readonly string[];
+  /** Scents not on /scents, shown with their own photo from Shopify. */
+  readonly shopifyPhotos: readonly string[];
+  /** Scents not on /scents, with no photo of their own in Shopify either — and why. */
+  readonly genericPicture: readonly string[];
   /** True when Shopify had more products or variants than one request reads. */
   readonly truncated: boolean;
 }
 
 export function toCatalog(data: ProductsData): CatalogReport {
   const hidden: string[] = [];
-  const unknown = new Set<string>();
+  const shopifyPhotos = new Set<string>();
+  const genericPicture = new Set<string>();
   const ranked: { readonly item: CatalogItem; readonly rank: number; readonly order: number }[] =
     [];
   let truncated = data.products.pageInfo.hasNextPage;
+
+  // Read first: whether a photo is one scent's own depends on every variant.
+  const byPhoto = new Map<string, Set<string>>();
+  for (const product of data.products.nodes) {
+    for (const variant of product.variants.nodes) {
+      const photo = variant.image && hostedPhoto(variant.image);
+      if (!photo) continue;
+      const names = byPhoto.get(photo.url) ?? new Set<string>();
+      byPhoto.set(photo.url, names.add(scentOf(variant.selectedOptions, product.title).name));
+    }
+  }
 
   for (const product of data.products.nodes) {
     truncated ||= product.variants.pageInfo.hasNextPage;
@@ -198,7 +269,10 @@ export function toCatalog(data: ProductsData): CatalogReport {
         hidden.push(`${product.title} — ${scent.name}, Size ${value}`);
         continue;
       }
-      if (!scent.known) unknown.add(scent.name);
+      // The site's own photograph wins; Shopify's stands in only for a scent it has none of.
+      const choice = scent.known ? null : photoFor(variant.image, scent.name, byPhoto);
+      if (choice?.photo) shopifyPhotos.add(scent.name);
+      else if (choice) genericPicture.add(`${scent.name} (${choice.why})`);
       ranked.push({
         item: {
           variantId: variant.id,
@@ -208,7 +282,8 @@ export function toCatalog(data: ProductsData): CatalogReport {
           price: formatMoney(variant.price),
           available: variant.availableForSale,
           picture: scent.picture,
-          pictureAlt: scent.pictureAlt,
+          photo: choice?.photo ?? null,
+          pictureAlt: choice?.photo ? choice.alt : scent.pictureAlt,
         },
         rank: scent.rank,
         order: ranked.length,
@@ -225,7 +300,8 @@ export function toCatalog(data: ProductsData): CatalogReport {
     catalog: { items, showSize: sizes.size > 1 },
     products: data.products.nodes.length,
     hidden,
-    unknownScents: [...unknown],
+    shopifyPhotos: [...shopifyPhotos],
+    genericPicture: [...genericPicture],
     truncated,
   };
 }

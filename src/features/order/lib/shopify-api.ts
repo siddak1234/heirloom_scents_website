@@ -27,8 +27,9 @@ import {
 
 /*
  * Shopify's Storefront API, called only from this server with the Headless
- * channel's private token. The browser never talks to Shopify until it is sent
- * to checkout, so the site's Content-Security-Policy needs nothing for it.
+ * channel's private token. The browser never calls it: before checkout, all it
+ * loads from Shopify is a new scent's photo, from Shopify's CDN
+ * (shopify-image.ts), so the Content-Security-Policy admits only that.
  *
  * `server-only` makes importing this file from a client component a build
  * error, and scripts/audit-bundle.mjs checks the built output.
@@ -50,7 +51,7 @@ const CART_TIMEOUT_MS = 5_000;
  * Vercel's data cache outlives deployments, and this keeps a new deployment
  * from reading an old deployment's catalog.
  */
-const CATALOG_SHAPE = "1";
+const CATALOG_SHAPE = "2";
 
 let warnedVersion = false;
 
@@ -169,9 +170,15 @@ async function fetchCatalog(): Promise<Catalog> {
         `[order] Not offered on /order — no readable Size option (e.g. "50 mL"), so the 16 fl oz parcel limit can't be checked: ${report.hidden.join("; ")}`,
       );
     }
-    if (report.unknownScents.length) {
+    if (report.shopifyPhotos.length) {
+      // Expected for a new scent; it also catches a /scents scent whose name in Shopify doesn't match.
+      console.info(
+        `[order] Not on /scents, so listed last, with a photo from Shopify: ${report.shopifyPhotos.join(", ")}`,
+      );
+    }
+    if (report.genericPicture.length) {
       console.warn(
-        `[order] No bottle photograph on the site for: ${report.unknownScents.join(", ")} — shown with the generic picture`,
+        `[order] Shown with the generic picture — not on /scents, and no photo of its own in Shopify: ${report.genericPicture.join("; ")}`,
       );
     }
     if (report.truncated) {

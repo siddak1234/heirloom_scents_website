@@ -59,6 +59,7 @@ const catalog: Catalog = {
       price: "$48.00",
       available: true,
       picture: "bottle-saffron-amber",
+      photo: null,
       pictureAlt: "Saffron Amber bottle",
     },
     {
@@ -69,6 +70,7 @@ const catalog: Catalog = {
       price: "$44.00",
       available: true,
       picture: "bottle-citrus-rose",
+      photo: null,
       pictureAlt: "Citrus Rose bottle",
     },
     {
@@ -79,6 +81,7 @@ const catalog: Catalog = {
       price: "$44.00",
       available: false,
       picture: "bottle-berry-cloud",
+      photo: null,
       pictureAlt: "Berry Cloud bottle",
     },
   ],
