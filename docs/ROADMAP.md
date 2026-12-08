@@ -1,7 +1,7 @@
 # Roadmap
 
-What is left to build, in the order it is worth building, with the decisions
-each phase depends on.
+What is left to build, with the decisions it depends on. Phases 1 and 2 are
+done; Phase 3, the Shopify storefront, is the one item left.
 
 The site is live at heirloomscents.com and matches the redesigned Claude Design
 project. `docs/DESIGN-PARITY.md` records every deviation; `docs/DEPLOYMENT.md`
@@ -120,16 +120,18 @@ can be replaced by the headless version later without changing Shopify.
 > strongest argument for Shopify, whose shipping profiles and carrier apps are
 > built for exactly this kind of restriction.
 
-### 3. Social icons need a brand-icon set
+### 3. Social icons: Instagram only — DONE
 
 Lucide **removed its brand icons** — `Instagram`, `Facebook`, `Twitter` and
 `Youtube` are all absent from its 6,299 exports, and TikTok never existed there.
-Use [Simple Icons](https://simpleicons.org), either as the `simple-icons`
-package or as two inline SVG paths.
+Instagram's glyph is therefore [Simple Icons](https://simpleicons.org)' path
+(CC0), inlined in `src/components/primitives/instagram-link.tsx` rather than
+adding the package for one icon.
 
 The artboards draw **no** social icons anywhere, so this is a small design
-addition rather than a port. `@heirloomscents` currently appears as plain text
-in the home footer and the About contact block.
+addition rather than a port. `@heirloomscents` is now a link to the Instagram
+profile, with the glyph beside it, in the home footer's Contact column and the
+About contact block. **No TikTok:** there is no account.
 
 ---
 
@@ -174,30 +176,19 @@ that. See decision 1 for why the form was kept rather than embedding Calendly.
 
 - [x] `npm run verify` green, `knip` reporting zero unused files, exports or
       dependencies
-- [ ] A real test booking on a preview: pre-filled answers arrive in Calendly
+- [x] A real test booking on a preview: pre-filled answers arrive in Calendly
       (phone format included), the event lands on the calendar with a working
       meeting link, both emails arrive, the time disappears from the calendar
       within a couple of minutes
 
-This closes the item that matters most: the live site currently takes enquiries
-and loses them.
+This closed the item that mattered most: the live site took enquiries and lost
+them.
 
-## Phase 2 — The brand surface
+## Phase 2 — Instagram link — done
 
-Cheap, visible on every visit and every share, needs nothing from anyone.
-
-- [ ] **Favicon and app icons** — there are none; every browser tab shows a
-      blank page icon. `app/icon.png` and `app/apple-icon.png` from
-      `hs-mark.png`
-- [ ] **OG image** — links shared to Instagram or iMessage render with no
-      picture, and `twitter:card` already claims `summary_large_image` with no
-      image behind it
-- [ ] **Social icons** — Instagram and TikTok from Simple Icons, since Lucide
-      dropped brand marks. In the home footer's contact column and the About
-      contact block
-- [ ] **`/privacy` and `/terms`** — content already written in
-      `~/Desktop/Business Infra/legal-pages-handoff/`. Two routes, two footer
-      links, both added to `sitemap.ts` and the a11y and smoke specs
+- [x] **Instagram** — the handle links to the profile, with the Simple Icons
+      glyph, in the home footer's Contact column and the About contact block.
+      See decision 3
 
 ## Phase 3 — Shopify Basic, storefront in this app
 
@@ -217,6 +208,14 @@ with it.
       parcel costs $50
 - [ ] Texas sales tax registration; Shopify Tax on
 - [ ] Refund, shipping and privacy policies published
+- [ ] **Authenticate `heirloomscents.com` in Shopify** — its CNAME records
+      for SPF, DKIM and DMARC. Free, DNS only, no mailbox required. Skip
+      it and every order confirmation, shipping notice and tracking email
+      goes out as `store+123@shopifyemail.com`
+- [ ] **Cloudflare Email Routing** for `hello@heirloomscents.com`,
+      forwarding to the owner's existing inbox, so replies to those emails
+      reach someone. Free, receive-only
+- [ ] Set the store's sender address to `hello@heirloomscents.com`
 - [ ] Order notification email pointed at the owner; Shopify mobile app
       installed for push
 - [ ] Brand the hosted checkout — logo, colours, fonts
@@ -234,35 +233,13 @@ with it.
 - [ ] Tracking needs no work — "Track with Shop" is on by default and gives
       customers status, notifications and the live map
 
-## Phase 4 — Finish what the design implies
-
-- [ ] **Newsletter backend.** Today the form validates and then says the list
-      is not open. Wire a provider, or remove the band
-- [ ] **Analytics.** None installed
-- [ ] **Founder block.** A portrait and two sentences
-- [ ] **`--nav-h` vs the real mobile header.** The token is 79px; the header is
-      155–176px on a phone because it wraps, so `/scents#golds` lands with part
-      of the slide behind it. Measuring it at runtime would also change the
-      desktop slide height from the design's 821px, so this needs a deliberate
-      choice
-- [ ] `NEXT_PUBLIC_SITE_URL` set in Vercel
-
-## Phase 5 — Deposits, only if wanted
-
-The consultation is free, so this is for event retainers, not booking.
-
-- [ ] Decide whether a retainer is taken, and how much
-- [ ] Calendly's native Stripe integration, or a Stripe invoice sent after the
-      consultation
-- [ ] Refund terms in the terms page
-
 ---
 
 ## Ongoing
 
 - [ ] Watch video bandwidth and image-optimization usage on the hobby plan
 - [ ] Keep `announcement.notice` in `src/content/site.ts` current — it names a
-      season and a year, and is the one string that goes stale on a calendar
+      year, and is the one string that goes stale on a calendar
 - [ ] Exclude this folder from whatever syncs `~/Desktop`. It has duplicated
       files into the working tree and once into `.git`, where it broke `git`
       outright

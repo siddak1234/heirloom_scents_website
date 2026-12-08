@@ -124,6 +124,16 @@ test.describe("footers", () => {
     });
   }
 
+  test("the home footer links the Instagram handle to its profile", async ({ page }) => {
+    await page.goto("/");
+    const link = page
+      .locator("footer")
+      .last()
+      .getByRole("link", { name: "Instagram @heirloomscents" });
+    await expect(link).toBeVisible();
+    await expect(link).toHaveAttribute("href", "https://www.instagram.com/heirloomscents");
+  });
+
   test("the booking footer carries the tagline instead of links, by design", async ({ page }) => {
     await page.goto("/booking");
     const footer = page.locator("footer").last();

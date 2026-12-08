@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Mark } from "@/components/primitives";
+import { InstagramLink, Mark } from "@/components/primitives";
 import { FOOTER_QUICK_LINKS, type NavItem } from "@/content/navigation";
 import { SITE } from "@/content/site";
 import { cn } from "@/lib/cn";
@@ -68,7 +68,7 @@ export function SiteFooterFull() {
             Contact
           </h2>
           <address className="mt-4 flex flex-col gap-2.5 text-caption text-ink/74 not-italic">
-            <span>{SITE.instagram}</span>
+            <InstagramLink className="self-start text-ink no-underline" />
             <span>
               {SITE.locality}, {SITE.region}
             </span>

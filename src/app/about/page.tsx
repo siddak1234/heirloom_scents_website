@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { DarkBand, Section, SiteFooterSplit } from "@/components/layout";
 import { Reveal } from "@/components/motion";
-import { Eyebrow, Mark, Plate, PlateFrame, Rule } from "@/components/primitives";
+import { Eyebrow, InstagramLink, Mark, Plate, PlateFrame, Rule } from "@/components/primitives";
 import { FOOTER_MINIMAL } from "@/content/navigation";
 import { ABOUT_COPY } from "@/content/pages";
 import { SITE } from "@/content/site";
@@ -74,7 +74,11 @@ export default function AboutPage() {
                 <Eyebrow as="div" size="md" tone="on-dark">
                   {column.label}
                 </Eyebrow>
-                {column.href ? (
+                {"instagram" in column ? (
+                  <p className="mt-3 font-heading text-heading-xs">
+                    <InstagramLink className="text-cream underline hover:text-accent" />
+                  </p>
+                ) : column.href ? (
                   <p className="mt-3 font-heading text-heading-xs">
                     <Link href={column.href} className="text-cream underline hover:text-accent">
                       {column.value}
