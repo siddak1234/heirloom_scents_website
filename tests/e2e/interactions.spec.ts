@@ -27,7 +27,14 @@ async function settle(page: Page) {
  * assertions flaky; waiting is the fix, not a longer timeout.
  */
 async function deckArmed(page: Page) {
-  await page.waitForFunction(() => document.documentElement.classList.contains("hs-snap"));
+  // The panes and scroll offset follow the header's real height (globals.css,
+  // --nav-h). It is published as the page is parsed, so this half of the wait
+  // is already met; it stays as a guard on the offset the assertions read.
+  await page.waitForFunction(
+    () =>
+      document.documentElement.classList.contains("hs-snap") &&
+      document.documentElement.style.getPropertyValue("--header-h") !== "",
+  );
 }
 
 /**
@@ -268,6 +275,7 @@ test.describe("scent library", () => {
   test("one slide fills the screen, and its copy is never clipped", async ({ page, viewport }) => {
     await settle(page);
     await page.goto("/scents");
+    await deckArmed(page);
     const height = viewport?.height ?? 0;
     const pad = await page.evaluate(
       () => parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0,
@@ -641,7 +649,15 @@ test.describe("about", () => {
  * back in — a `mailto:` link that bounces is worse than no link at all.
  */
 test.describe("contact surface", () => {
-  const ROUTES = ["/", "/scents", "/experience", "/events", "/about", "/booking"] as const;
+  const ROUTES = [
+    "/",
+    "/scents",
+    "/order",
+    "/experience",
+    "/events",
+    "/about",
+    "/booking",
+  ] as const;
 
   for (const route of ROUTES) {
     test(`${route} offers no mailto link and names no @heirloomscents.com address`, async ({

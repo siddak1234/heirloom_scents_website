@@ -58,3 +58,14 @@ type ButtonLinkProps = React.ComponentPropsWithoutRef<typeof Link> & ButtonVaria
 export function ButtonLink({ className, variant, size, ...props }: ButtonLinkProps) {
   return <Link className={cn(buttonVariants({ variant, size }), className)} {...props} />;
 }
+
+type ButtonAnchorProps = React.ComponentProps<"a"> & ButtonVariantProps;
+
+/**
+ * The same look on a plain `<a>`, for a link that must leave the client router:
+ * the order page's Checkout, which a route handler answers with a redirect to
+ * Shopify. `next/link` would fetch that route as a page instead of navigating.
+ */
+export function ButtonAnchor({ className, variant, size, ...props }: ButtonAnchorProps) {
+  return <a className={cn(buttonVariants({ variant, size }), className)} {...props} />;
+}

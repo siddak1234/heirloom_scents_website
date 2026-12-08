@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Image from "next/image";
 import { DarkBand, SiteFooterBooking } from "@/components/layout";
-import { Eyebrow, Mark, NumberMark } from "@/components/primitives";
+import { Eyebrow, FormHeading, Mark, NumberMark } from "@/components/primitives";
 import { BookingForm } from "@/features/booking/components/booking-form";
 import { Confirmation } from "@/features/booking/components/confirmation";
 import type { BookingResult } from "@/features/booking/schema";
@@ -75,9 +75,7 @@ export function BookingScreen() {
 
         <div className="flex max-w-narrow flex-col justify-center px-6 py-16 desk:px-18 desk:py-16">
           <Eyebrow>{BOOKING_COPY.eyebrow}</Eyebrow>
-          <h2 className="mt-3.5 font-heading text-heading-md leading-[1.06] font-normal desk:text-title-xl">
-            {BOOKING_COPY.formHeading}
-          </h2>
+          <FormHeading className="mt-3.5">{BOOKING_COPY.formHeading}</FormHeading>
           <div className="mt-9">
             <BookingForm onBooked={setResult} />
           </div>

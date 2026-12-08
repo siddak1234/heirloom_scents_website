@@ -7,6 +7,17 @@ const baseURL = `http://127.0.0.1:${String(PORT)}`;
 const CALENDLY_MOCK_PORT = 3101;
 const CALENDLY_MOCK = `http://127.0.0.1:${String(CALENDLY_MOCK_PORT)}`;
 
+/** tests/mocks/shopify-storefront.mjs — the stand-in for Shopify's Storefront API. */
+const SHOPIFY_MOCK_PORT = 3102;
+export const SHOPIFY_MOCK = `http://127.0.0.1:${String(SHOPIFY_MOCK_PORT)}`;
+
+/**
+ * The same build again with no Shopify values, which is what production
+ * serves until the shop is set up: /order says "Opening soon".
+ */
+const CLOSED_PORT = 3103;
+export const CLOSED_SHOP = `http://127.0.0.1:${String(CLOSED_PORT)}`;
+
 export default defineConfig({
   testDir: "./tests",
   testMatch: /.*\.(spec|e2e)\.ts/,
@@ -60,12 +71,41 @@ export default defineConfig({
       timeout: 15_000,
     },
     {
+      command: "node tests/mocks/shopify-storefront.mjs",
+      url: `${SHOPIFY_MOCK}/health`,
+      env: { SHOPIFY_MOCK_PORT: String(SHOPIFY_MOCK_PORT) },
+      reuseExistingServer: !process.env.CI,
+      timeout: 15_000,
+    },
+    {
       command: `npm run build && npm run start -- --port ${String(PORT)}`,
       url: baseURL,
-      // Read at request time by the availability route, so `start` is what needs them.
-      env: { CALENDLY_TOKEN: "e2e-token", CALENDLY_API_BASE: CALENDLY_MOCK },
+      /*
+       * Read at request time, so `start` is what needs them. Every Shopify
+       * variable is set here, so a real token in a developer's .env.local can
+       * never reach the suite: process.env always wins over .env files.
+       */
+      env: {
+        CALENDLY_TOKEN: "e2e-token",
+        CALENDLY_API_BASE: CALENDLY_MOCK,
+        SHOPIFY_STORE_DOMAIN: "heirloom-e2e.myshopify.com",
+        SHOPIFY_STOREFRONT_PRIVATE_TOKEN: "e2e-token",
+        SHOPIFY_STOREFRONT_API_BASE: SHOPIFY_MOCK,
+      },
       reuseExistingServer: !process.env.CI,
       timeout: 240_000,
+    },
+    {
+      // Started after the build above finishes, so it reuses it.
+      command: `npm run start -- --port ${String(CLOSED_PORT)}`,
+      url: CLOSED_SHOP,
+      env: {
+        SHOPIFY_STORE_DOMAIN: "",
+        SHOPIFY_STOREFRONT_PRIVATE_TOKEN: "",
+        SHOPIFY_STOREFRONT_API_BASE: "",
+      },
+      reuseExistingServer: !process.env.CI,
+      timeout: 60_000,
     },
   ],
 });

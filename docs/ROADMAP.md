@@ -1,7 +1,8 @@
 # Roadmap
 
 What is left to build, with the decisions it depends on. Phases 1 and 2 are
-done; Phase 3, the Shopify storefront, is the one item left.
+done, and so is the website half of Phase 3. What remains is setting up the
+Shopify store itself — `docs/SHOPIFY.md` is that checklist.
 
 The site is live at heirloomscents.com and matches the redesigned Claude Design
 project. `docs/DESIGN-PARITY.md` records every deviation; `docs/DEPLOYMENT.md`
@@ -81,44 +82,37 @@ inventory, refunds, fulfilment, and an admin a non-technical owner can run
 without a developer. That is months to build here and then yours to maintain
 forever.
 
-Three prebuilt routes, all real, with their actual costs:
+The prebuilt routes, with their actual costs (Shopify's, 2026-12-07):
 
-|                     | Monthly                     | Per sale       | Checkout               | Admin & fulfilment |
-| ------------------- | --------------------------- | -------------- | ---------------------- | ------------------ |
-| **Shopify Starter** | $5                          | 5% + 30¢       | Shopify-hosted         | Full               |
-| **Shopify Basic**   | $39                         | card rates     | Shopify-hosted         | Full               |
-| **Snipcart**        | $20 floor, then 2% of sales | + gateway fees | **Stays on your site** | Thinner            |
+|                   | Monthly                     | Per sale               | Checkout               | Admin & fulfilment |
+| ----------------- | --------------------------- | ---------------------- | ---------------------- | ------------------ |
+| **Shopify Basic** | $39, or $29 billed yearly   | 2.9% + 30¢ online card | Shopify-hosted         | Full               |
+| **Snipcart**      | $20 floor, then 2% of sales | + gateway fees         | **Stays on your site** | Thinner            |
 
-At roughly $1,000/month in sales these land within about $20 of each other. By
-$5,000/month Shopify Basic is the cheapest of the three, because its 2.9%-ish
-card rate beats Starter's flat 5% and Snipcart's 2% _plus_ gateway.
+Shopify's Starter plan ($5 + 5%) is closed to new stores.
 
 **Recommended: Shopify Basic, surfaced headlessly through this Next.js app.**
-The Storefront API reads products, this app renders the listing, the detail page
-and the cart in the existing design, and checkout hands off to Shopify's hosted
+The Storefront API reads products, this app renders the scents and the cart on
+`/order` in the existing design, and checkout hands off to Shopify's hosted
 checkout. Shopify's own documentation and plan terms allow exactly this on
 Basic — the $40k–150k figures quoted around "headless Shopify" are agency build
 costs, not a platform requirement.
 
-Why not the other two:
+Why not Snipcart: it keeps checkout on-site, which is genuinely nicer, but
+leaves you writing shipping logic through webhooks and bolting on a tax
+service. For a product with carrier restrictions that is the wrong place to be
+improvising.
 
-- **Snipcart** keeps checkout on-site, which is genuinely nicer, but leaves you
-  writing shipping logic through webhooks and bolting on a tax service. For a
-  product with carrier restrictions that is the wrong place to be improvising.
-- **Shopify Starter** at 5% + 30¢ is the fastest possible start and a fine way
-  to test demand for a month, but the rate is punitive past a few hundred
-  dollars a month.
-
-**Fastest possible path if the design can wait:** Shopify Basic with a themed
-store on `shop.heirloomscents.com`, linked from the nav. Days, not weeks, and it
-can be replaced by the headless version later without changing Shopify.
+**Decided and built:** Shopify Basic, headless. The checkout can sit on
+`checkout.heirloomscents.com` on Basic — a CNAME to Shopify made the primary
+domain. Shopify Plus (from $2,300 a month) is not needed for that.
 
 > **The constraint that decides whether retail is viable at all:** alcohol-based
-> perfume is a flammable liquid. It ships as a limited quantity / ORM-D ground
-> shipment, and most carriers restrict or refuse it by air for consumer parcels.
-> This is an operations question, not a platform one — but it is also the single
-> strongest argument for Shopify, whose shipping profiles and carrier apps are
-> built for exactly this kind of restriction.
+> perfume is a flammable liquid. USPS carries it by ground only, as a Limited
+> Quantity shipment (the mark that replaced ORM-D in 2021), and never abroad.
+> Shopify's own USPS labels can't carry hazardous materials, so labels come from
+> Pirate Ship or USPS Click-N-Ship; Shopify's shipping zones limit where it
+> ships. `docs/SHOPIFY.md` Stage 5 has the rules.
 
 ### 3. Social icons: Instagram only — DONE
 
@@ -192,52 +186,52 @@ them.
 
 ## Phase 3 — Shopify Basic, storefront in this app
 
-$39/month, or $29 annual. Shopify Payments on, which also exempts PayPal from
-Shopify's third-party surcharge and brings Apple Pay, Google Pay and Shop Pay
-with it.
+### This app — done 2026-12-08
 
-### Shopify side
+- [x] **Order** in the nav after Scents, and in the home Quick Links and the
+      `/scents` footer
+- [x] `/order`: the scent's bottle on the left; the scents Shopify publishes,
+      with prices and "Sold out"; quantity; Add to cart. A slide-out cart drawer
+      where lines change and are removed. Checkout hands off to Shopify's hosted
+      checkout
+- [x] Server-side only, with the Headless channel's private token in Vercel
+      (`SHOPIFY_STORE_DOMAIN`, `SHOPIFY_STOREFRONT_PRIVATE_TOKEN`). No browser
+      call to Shopify, so no Content-Security-Policy change
+- [x] Every order capped at one 16 fl oz parcel, read from each bottle's
+      Shopify "Size" option
+- [x] "Opening soon" until both values exist — the page ships live before the
+      store does
+- [x] Works without JavaScript; WCAG 2.2 AA with the cart open
+- [x] e2e against a local Storefront API stand-in at all four viewports, plus
+      the closed shop; the six GraphQL operations validated against the
+      2026-10 schema
+- [x] Shopify's redirect theme packaged in `shopify/` for upload
 
-- [ ] Shopify Basic account; Shopify Payments activated
-- [ ] Connect PayPal alongside it, so US buyers get Venmo
-- [ ] Products: the scent library — price, weight, inventory, photos
-- [ ] **Shipping profile: ground only.** Alcohol-based perfume is a flammable
-      liquid. USPS ground only, 16 fl oz per parcel, hazard declared at label
-      purchase, Hazmat Label 876, surface-only marking, absorbent packing.
-      USPS Ground Advantage carries no hazmat handling fee; a mis-declared
-      parcel costs $50
-- [ ] Texas sales tax registration; Shopify Tax on
-- [ ] Refund, shipping and privacy policies published
-- [ ] **Authenticate `heirloomscents.com` in Shopify** — its CNAME records
-      for SPF, DKIM and DMARC. Free, DNS only, no mailbox required. Skip
-      it and every order confirmation, shipping notice and tracking email
-      goes out as `store+123@shopifyemail.com`
-- [ ] **Cloudflare Email Routing** for `hello@heirloomscents.com`,
-      forwarding to the owner's existing inbox, so replies to those emails
-      reach someone. Free, receive-only
-- [ ] Set the store's sender address to `hello@heirloomscents.com`
-- [ ] Order notification email pointed at the owner; Shopify mobile app
-      installed for push
-- [ ] Brand the hosted checkout — logo, colours, fonts
+### Shopify side — `docs/SHOPIFY.md`
 
-### This app
-
-- [ ] `@shopify/storefront-api-client`, tokens in Vercel env
-- [ ] `/shop` listing, product detail, and a cart — all in the existing design
-- [ ] Hand off to Shopify's hosted checkout. On Basic the checkout is on
-      `myshopify.com` or `shop.app` and cannot move to our domain; a custom
-      checkout domain is Plus only, at roughly $2,300/month. Accepted
-- [ ] `/shop` in the nav and the footers
-- [ ] e2e: listing renders, a product page renders, add-to-cart updates the
-      cart, and checkout hands off
-- [ ] Tracking needs no work — "Track with Shop" is on by default and gives
-      customers status, notifications and the live map
+- [ ] Basic account; Shopify Payments (Apple Pay, Google Pay and Shop Pay are
+      each switched on; PayPal Wallet with Venmo comes inside Payments, but not
+      in "Managed" tax mode)
+- [ ] Products: Active, a "Scent" and a "Size" option, published to the
+      Headless storefront
+- [ ] Headless channel: three permissions, the private token into Vercel
+- [ ] Shipping: ground only, the 48 states and DC, a flat rate; hazmat labels
+      from Pirate Ship or Click-N-Ship, never Shopify's own
+- [ ] Texas sales and use tax permit; Texas collection in Shopify
+- [ ] Policies: refund, shipping, privacy, terms, contact
+- [ ] Email: `hello@` as a Google Workspace alias, DMARC, Google SPF and DKIM,
+      the sender address, Shopify's domain authentication
+- [ ] Checkout branding; `checkout.heirloomscents.com`
+- [ ] Vercel on Pro before taking payments — Hobby is non-commercial only
+- [ ] Test order on a preview, then the Production values
 
 ---
 
 ## Ongoing
 
-- [ ] Watch video bandwidth and image-optimization usage on the hobby plan
+- [ ] Watch video bandwidth and image-optimization usage on the Vercel plan
+- [ ] Move the Storefront API off `2026-10` before 2027-10-16
+      (`src/features/order/lib/storefront-queries.ts`)
 - [ ] Keep `announcement.notice` in `src/content/site.ts` current — it names a
       year, and is the one string that goes stale on a calendar
 - [ ] Exclude this folder from whatever syncs `~/Desktop`. It has duplicated

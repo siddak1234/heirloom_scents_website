@@ -1,6 +1,6 @@
 # Heirloom Scents
 
-Marketing site and booking flow for Heirloom Scents — a luxury fragrance bar for
+Marketing site, booking flow and online ordering for Heirloom Scents — a luxury fragrance bar for
 weddings, celebrations and everything worth remembering.
 
 Built from the Claude Design project `Heirloom Scents website redesign`
@@ -19,9 +19,14 @@ npm install
 npm run dev          # http://localhost:3000
 ```
 
+Before the first `npm run e2e`, and after any Playwright upgrade, download the
+browsers it drives: `npx playwright install chromium webkit`.
+
 The site runs with no environment variables. Live booking needs one,
 `CALENDLY_TOKEN` — without it `/booking` says online booking is unavailable and
-points to Instagram. See [Deployment](docs/DEPLOYMENT.md).
+points to Instagram. Ordering needs two, `SHOPIFY_STORE_DOMAIN` and
+`SHOPIFY_STOREFRONT_PRIVATE_TOKEN` — without them `/order` says "Opening soon".
+See [Deployment](docs/DEPLOYMENT.md) and [Shopify setup](docs/SHOPIFY.md).
 
 ## Scripts
 
@@ -46,6 +51,7 @@ points to Instagram. See [Deployment](docs/DEPLOYMENT.md).
 | ------------- | ---------------------------------------------------------------- |
 | `/`           | Home                                                             |
 | `/scents`     | Notes — full-viewport snap deck, anchors `#golds` and `#florals` |
+| `/order`      | None — the owner's addition: scents from Shopify, a cart drawer  |
 | `/experience` | Experience                                                       |
 | `/events`     | Events                                                           |
 | `/about`      | About                                                            |
@@ -55,6 +61,7 @@ points to Instagram. See [Deployment](docs/DEPLOYMENT.md).
 
 - [Architecture](docs/ARCHITECTURE.md) — layers, tokens, how booking reaches Calendly
 - [Deployment](docs/DEPLOYMENT.md) — Vercel setup and every environment variable
+- [Shopify setup](docs/SHOPIFY.md) — the owner's checklist: Shopify, the two Vercel values, DNS, going live
 - [Design parity](docs/DESIGN-PARITY.md) — every intentional deviation, with reasons
 - [Assets](docs/ASSETS.md) — which imagery is real and how to replace the rest
 - [Revamp plan](docs/REVAMP-PLAN.md) — the contract this redesign was ported to
@@ -66,6 +73,11 @@ The site is complete and deployable. Booking runs on Calendly's free plan: the
 calendar shows Calendly's live open times, and Reserve opens Calendly's window
 with the guest's answers already filled in. Calendly writes the event to the
 owner's calendar and emails both sides; this app stores nothing.
+
+Ordering is built against Shopify Basic: `/order` lists the scents Shopify
+publishes, the cart lives in a slide-out drawer, and Checkout hands off to
+Shopify's hosted checkout. Until the store is set up it says "Opening soon";
+[Shopify setup](docs/SHOPIFY.md) is everything left to do.
 
 See [Deployment](docs/DEPLOYMENT.md) for the Calendly setup.
 

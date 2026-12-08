@@ -1,6 +1,6 @@
 import { test, expect } from "@playwright/test";
 
-const ROUTES = ["/", "/scents", "/experience", "/events", "/about", "/booking"] as const;
+const ROUTES = ["/", "/scents", "/order", "/experience", "/events", "/about", "/booking"] as const;
 
 for (const route of ROUTES) {
   test(`${route} renders without errors or overflow`, async ({ page }) => {
