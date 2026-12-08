@@ -616,7 +616,7 @@ rather than adding a second linter.
 ## 9. Content decisions
 
 Everything needed to build was confirmed from the artboards. These six items
-were content, not construction. Four are now settled.
+were content, not construction. Five are now settled.
 
 ### Settled
 
@@ -640,18 +640,14 @@ were content, not construction. Four are now settled.
    `announcement.notice`, so the seasonal line has one home. It still needs an
    owner who updates it — it is the one string on the site that goes stale on a
    calendar.
+5. **The booking confirmation overstated what happened.** Resolved by PR #6:
+   Calendly now makes the booking and sends both invites, and the confirmation
+   appears only once Calendly reports the event scheduled. The notifier, the
+   `.ics` generation and the Resend seam were deleted with it.
 
 ### Still open
 
-5. **Newsletter.** The artboard has an input and a Subscribe button and no
+6. **Newsletter.** The artboard has an input and a Subscribe button and no
    backend. Today the form validates the address and then says plainly that the
    list is not open yet — it never accepts and discards one. To finish it:
-   wire a provider, post to the existing notifier seam, or drop the band.
-6. **The booking confirmation overstates what happens.** The screen says "Two
-   calendar invites have just been sent". Nothing is sent: `getNotifier()`
-   returns `ConsoleNotifier` until `RESEND_API_KEY` is set, so the invite is
-   logged to the server and the guest receives nothing. The form, the trading
-   rules, the validation and the `.ics` generation are all real — only delivery
-   is missing. Either wire Resend before launch (see `docs/DEPLOYMENT.md`) or
-   soften the copy to what actually occurs. This is a promise made to a
-   customer, so it is the business's call rather than a code cleanup.
+   wire a provider, or drop the band.

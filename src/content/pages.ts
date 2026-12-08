@@ -159,13 +159,11 @@ export const ABOUT_COPY = {
       note: "Thirty minutes, video or phone",
       href: "/booking",
     },
-    { label: "Follow along", value: "@heirloomscents", note: "Recent celebrations, weekly" },
-  ] as readonly {
-    readonly label: string;
-    readonly value: string;
-    readonly note: string;
-    readonly href?: string;
-  }[],
+    /* The handle and its link come from `SITE`, through `InstagramLink`. */
+    { label: "Follow along", instagram: true, note: "Recent celebrations, weekly" },
+  ] as readonly ({ readonly label: string; readonly note: string } & (
+    { readonly value: string; readonly href?: string } | { readonly instagram: true }
+  ))[],
 } as const;
 
 /* ── /scents ─────────────────────────────────────────────────────────────── */

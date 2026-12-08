@@ -6,7 +6,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { format, startOfMonth } from "date-fns";
 import { ArrowLink, Button, Field, Input, Select, Textarea } from "@/components/primitives";
 import { BOOKING_COPY, OCCASION_OTHER, OCCASIONS } from "@/content/pages";
-import { SITE } from "@/content/site";
+import { INSTAGRAM_URL } from "@/content/site";
 import {
   availabilityResponseSchema,
   bookingFormSchema,
@@ -20,8 +20,6 @@ import { AvailabilityCalendar } from "./availability-calendar";
 import { SlotPicker } from "./slot-picker";
 
 type MonthState = Availability | "error";
-
-const INSTAGRAM_URL = `https://www.instagram.com/${SITE.instagram.replace("@", "")}`;
 
 /**
  * The booking form, on live Calendly availability.

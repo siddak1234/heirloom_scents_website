@@ -22,11 +22,14 @@ npm run dev
 **No secret is committed to this repository.** A change to any of these takes
 effect on the next deployment.
 
-| Variable               | Scope      | Environments        | Notes                                                                                                                      |
-| ---------------------- | ---------- | ------------------- | -------------------------------------------------------------------------------------------------------------------------- |
-| `CALENDLY_TOKEN`       | **Secret** | Production, Preview | Calendly personal access token, scopes `users:read` and `event_types:read` only. Mark it **Sensitive**. See Booking below. |
-| `CALENDLY_EVENT_SLUG`  | Plain      | Production, Preview | Optional. Only needed if the Calendly account ever has more than one active event type — the slug of the one to book.      |
-| `NEXT_PUBLIC_SITE_URL` | Public     | Production, Preview | Canonical origin, e.g. `https://heirloomscents.com`. Falls back to the value in `src/content/site.ts` if unset.            |
+| Variable              | Scope      | Environments        | Notes                                                                                                                      |
+| --------------------- | ---------- | ------------------- | -------------------------------------------------------------------------------------------------------------------------- |
+| `CALENDLY_TOKEN`      | **Secret** | Production, Preview | Calendly personal access token, scopes `users:read` and `event_types:read` only. Mark it **Sensitive**. See Booking below. |
+| `CALENDLY_EVENT_SLUG` | Plain      | Production, Preview | Optional. Only needed if the Calendly account ever has more than one active event type — the slug of the one to book.      |
+
+The canonical origin is not an environment variable. It is `SITE.url` in
+`src/content/site.ts`, which the metadata, sitemap, robots file and structured
+data all read.
 
 `CALENDLY_API_BASE` also exists, for the end-to-end suite only: Playwright points
 it at `tests/mocks/calendly-api.mjs`. Never set it in Vercel.

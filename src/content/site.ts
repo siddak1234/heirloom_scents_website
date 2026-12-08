@@ -40,3 +40,6 @@ export const SITE = siteSchema.parse({
     cta: "Book Now",
   },
 });
+
+/** The profile `SITE.instagram` names. Every Instagram link on the site uses this one. */
+export const INSTAGRAM_URL = `https://www.instagram.com/${SITE.instagram.replace("@", "")}`;

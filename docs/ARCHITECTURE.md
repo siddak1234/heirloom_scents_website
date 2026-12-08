@@ -47,7 +47,8 @@ these by the same root-relative rules.
 src/app/          Routing only — page, layout, route, error, sitemap, robots.
 src/components/
   primitives/     The reuse layer — button, round-button, eyebrow, plate,
-                  mark, rule, field, number-mark, background-video
+                  mark, rule, field, number-mark, background-video,
+                  instagram-link
   layout/         announcement-bar, site-header, the five site-footer variants,
                   section, dark-band, message-page
   motion/         reveal, stagger, marquee, scroll-cue, ken-burns
@@ -186,6 +187,6 @@ limits — bearer token, start in the future, at most 31 days per request — so
 regression in how the site asks fails here rather than in production. Calendly's
 popup script is stubbed per test to record exactly what it was asked to open.
 
-375 e2e tests pass; the 9 skips are the design-intended ones — the
+387 e2e tests pass; the 9 skips are the design-intended ones — the
 desktop-only rails below `desk`, the phone-only checks above it, and the skip
 link on WebKit, which does not tab to links by default.

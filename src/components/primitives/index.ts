@@ -6,6 +6,7 @@ export { Button, ButtonLink } from "./button";
 export { ArrowLink } from "./arrow-link";
 export { BackgroundVideo } from "./background-video";
 export { Eyebrow } from "./eyebrow";
+export { InstagramLink } from "./instagram-link";
 export { Mark } from "./mark";
 export { Plate, PlateFrame } from "./plate";
 export { NumberMark, pad2 } from "./number-mark";

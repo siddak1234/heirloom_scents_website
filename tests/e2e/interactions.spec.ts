@@ -626,7 +626,9 @@ test.describe("about", () => {
     await page.goto("/about");
     const contact = page.locator("section", { hasText: "Follow along" }).last();
     await expect(contact.getByText("Dallas, Texas").first()).toBeVisible();
-    await expect(contact.getByText("@heirloomscents")).toBeVisible();
+    const instagram = contact.getByRole("link", { name: "Instagram @heirloomscents" });
+    await expect(instagram).toBeVisible();
+    await expect(instagram).toHaveAttribute("href", "https://www.instagram.com/heirloomscents");
     await expect(contact.getByRole("link", { name: "Book a consultation" })).toHaveAttribute(
       "href",
       "/booking",

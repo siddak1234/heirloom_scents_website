@@ -175,6 +175,7 @@ recorded so the artboards are not mistaken for the current spec.
 | Events: Private Events photographed with `brand-glasses`     | `brand-bar-dispensers` — the bar itself. `brand-glasses` stays in the home filmstrip                           | 2026-10-27 |
 | Home: the story block's `brand-gold-stand` photograph        | `brand-bar-cart` — the Perfume Bar cart. `brand-gold-stand` stays on the second hero slide                     | 2026-10-27 |
 | Experience hero: `photo-step2-blend` still, at 36%           | `reel-bar-pan`, a looping pan across the cart, at the same 36% under the same veil                             | 2026-10-27 |
+| Home footer and About: `@heirloomscents` as plain text       | A link to the Instagram profile, with Instagram's glyph from Simple Icons — Lucide has no brand marks          | 2026-12-07 |
 
 ---
 
