@@ -6,11 +6,13 @@
 .github/     CI, issue/PR templates, and the community health files
              (CONTRIBUTING, CODE_OF_CONDUCT, SECURITY — GitHub reads them here)
 design-reference/  Provenance of the Claude Design import
-docs/        Architecture, deployment, design parity, assets, the revamp plan
+docs/        Architecture, deployment, Shopify setup, design parity, assets, the
+             revamp plan, the roadmap
 public/      Static assets, served as-is
 scripts/     Node tooling — audits, image manifest, preview. All wired to npm scripts.
+shopify/     Files uploaded to the Shopify admin during setup (the redirect theme)
 src/         Application code
-tests/       unit/ (Vitest) and e2e/ (Playwright)
+tests/       unit/ (Vitest), e2e/ (Playwright), mocks/ (Calendly and Shopify stand-ins)
 ```
 
 ### Why the config files sit at the root
@@ -48,7 +50,7 @@ src/app/          Routing only — page, layout, route, error, sitemap, robots.
 src/components/
   primitives/     The reuse layer — button, round-button, eyebrow, plate,
                   mark, rule, field, number-mark, background-video,
-                  instagram-link
+                  instagram-link, form-heading
   layout/         announcement-bar, site-header, the five site-footer variants,
                   section, dark-band, message-page
   motion/         reveal, stagger, marquee, scroll-cue, ken-burns
@@ -57,7 +59,8 @@ src/components/
   sections/       Page-specific composition (home/, scents/, booking.tsx)
   seo/            Structured data
 src/features/
-  booking/        The one feature with real logic: schema, Calendly, UI
+  booking/        Schema, Calendly, the booking UI
+  order/          Schema, Shopify, Server Actions, the order page and cart drawer
 src/content/      Every string, number, image path and link. zod-validated.
 src/styles/       globals.css (the token layer) + brand-constants.ts (its JS mirror)
 src/lib/          cn, wrap
@@ -95,6 +98,19 @@ and an existing `Eyebrow` variant.
 `@theme`, which emits the custom property **and** generates the utility — so a
 value is declared exactly once. Only things that must not produce a utility
 (`--nav-h`) sit in `:root`.
+
+`--nav-h` is the design's 79px as a floor: where the bar wraps and the sticky
+header grows taller (a desk window under 1046px, a tablet, a phone), its
+measured height is published as `--header-h` and the larger wins, so scroll
+offsets and the scent deck's panes clear the real header. An inline script
+straight after the header measures it as the page is parsed, so the first
+paint is already right, and keeps watching it, so a re-wrap before the page
+hydrates is caught too (`header-height.ts`); once hydrated, `SiteHeader`'s own
+observer watches as well, and takes over if the header is ever re-created. On
+the desktop artboard the header is 72px, so 79px governs and the deck is
+unchanged. Without JavaScript nothing measures it, and `--nav-h` falls back
+to the tallest the header gets — 82px at `desk`, 181px below it: a pane can
+start a little low (3px on the desktop artboard), never under the header.
 
 Only what the artboards reference is declared. They use exactly 13 of the
 `classical` system's tokens, so the ramp is trimmed to those and the brand layer
@@ -150,6 +166,45 @@ Calendly's API can book on paid plans only. On the free plan the guest confirms
 in Calendly's window; see `docs/DEPLOYMENT.md` for the setup and the failure
 modes.
 
+## Ordering
+
+```
+OrderView ── Add / Update / Remove ──> actions.ts ──> lib/shopify-api.ts ──> Storefront API
+    │                                      └─ lib/session.ts   cart id cookie     (private token)
+    ├─ CartDrawer ── Checkout ──> /order/checkout ──> fresh checkoutUrl ──> Shopify checkout
+    └─ page.tsx reads the catalog (cached) and the cart (live) on the server
+```
+
+Shopify is the catalog, the cart's store and the checkout; this app is the page
+in front of them and never holds a payment detail.
+
+| File                         | Runs on | Does                                                                                                  |
+| ---------------------------- | ------- | ----------------------------------------------------------------------------------------------------- |
+| `schema.ts`                  | both    | What the page and actions exchange — never a cart id or checkout URL — and the form rules, in zod     |
+| `actions.ts`                 | server  | The two Server Actions. Re-reads the catalog and the cookie's cart; finds lines by variant            |
+| `lib/config.ts`              | server  | The only code reading `SHOPIFY_*`. Fails closed on a missing or malformed value                       |
+| `lib/shopify-api.ts`         | server  | Every Storefront API call: timeouts, HTTP-200 errors, the cached catalog                              |
+| `lib/storefront.ts`          | server  | Pure: response shapes, scent and size matching, what a cart may show, checkout-URL and address checks |
+| `lib/storefront-queries.ts`  | server  | The six GraphQL operations and the pinned API version, with no imports                                |
+| `lib/session.ts`             | server  | The httpOnly cart cookie, scoped to `/order`, and the buyer's address for Shopify's bot protection    |
+| `lib/parcel.ts`              | both    | The 16 fl oz one-parcel limit, in millilitres                                                         |
+| `components/order-view.tsx`  | client  | The bottle, the scents, quantity and Add to cart; opens the drawer after an add                       |
+| `components/cart-drawer.tsx` | client  | The cart: a modal dialog with JavaScript, a `#cart` target without it                                 |
+
+Every control is a native form posting to a Server Action, so ordering works
+before hydration and with JavaScript off. A successful change re-sets the
+cookie, which re-renders `/order` in the same response; a refused one calls
+`refresh()`. The checkout hand-off is a plain link to a GET route — a
+navigation, which the Content-Security-Policy does not govern — and that route
+re-reads the cart, re-checks the parcel limit, and refuses a checkout URL that
+isn't https or that points at this site.
+
+The catalog is cached for five minutes in `unstable_cache`, keyed without the
+token, by a function that takes no arguments — the cache prints its key when a
+refresh fails. Only successful results are cached. `/order` renders per request
+because it reads the cookie; the rest of the site stays static. See
+`docs/DEPLOYMENT.md` and `docs/SHOPIFY.md`.
+
 ## Motion
 
 The redesign animates entirely in CSS — four keyframes and a set of opacity and
@@ -169,11 +224,11 @@ delay leaves an element at `opacity: 0` for the whole delay.
 
 ## Testing
 
-| Layer | Tool                     | Covers                                                                                                                                           |
-| ----- | ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Unit  | Vitest                   | Calendly windows and pre-fill mapping, the availability route, form rules, content integrity, carousel index arithmetic, the `cn` merge contract |
-| E2E   | Playwright × 4 viewports | every route renders, no overflow, links resolve, anchors land, booking flow, and a button-by-button sweep of every control the artboards draw    |
-| A11y  | axe-core                 | WCAG 2.2 AA on all six routes, heading order                                                                                                     |
+| Layer | Tool                     | Covers                                                                                                                                                                                                                                                                                                               |
+| ----- | ------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Unit  | Vitest                   | Calendly windows and pre-fill mapping, the availability route, form rules, content integrity, carousel index arithmetic, the `cn` merge contract, and every ordering rule: sizes and the parcel limit, scent matching, the Server Actions, the checkout route, what Shopify is sent, and where the token may be read |
+| E2E   | Playwright × 4 viewports | every route renders, no overflow, links resolve, anchors land, booking flow, the order flow (add, change, remove, the limit, stock, failures, checkout, without JavaScript, before the shop opens), and a button-by-button sweep of every control the artboards draw                                                 |
+| A11y  | axe-core                 | WCAG 2.2 AA on all seven routes and the open cart, heading order                                                                                                                                                                                                                                                     |
 
 Playwright runs desktop (1440), laptop (1024), tablet (768) and mobile
 (iPhone 13 / WebKit) — two of them above the design's 861px line and two below.
@@ -187,6 +242,16 @@ limits — bearer token, start in the future, at most 31 days per request — so
 regression in how the site asks fails here rather than in production. Calendly's
 popup script is stubbed per test to record exactly what it was asked to open.
 
-387 e2e tests pass; the 9 skips are the design-intended ones — the
-desktop-only rails below `desk`, the phone-only checks above it, and the skip
-link on WebKit, which does not tab to links by default.
+The order suite runs against `tests/mocks/shopify-storefront.mjs`, which
+answers the six Storefront operations the way the live API was observed to:
+the private token is required, an unknown cart reads as `null`, adding past
+the stock trims and warns, a bottle in the cart that has sold out is held at
+quantity 0 when another is added (Shopify's documented example), and its
+checkout page's "Complete order" deletes the cart. A second server on the same build runs with no Shopify values, so the
+suite also sees what production shows before the shop opens. The six GraphQL
+operations were validated against the 2026-10 Storefront schema when written.
+
+535 e2e tests pass across the four projects; the 9 skips are the
+design-intended ones — the desktop-only rails below `desk`, the phone-only
+checks above it, and the skip link on WebKit, which does not tab to links by
+default.

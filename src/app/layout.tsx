@@ -1,6 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Cormorant_Garamond, Lora } from "next/font/google";
-import { AnnouncementBar, SiteHeader } from "@/components/layout";
+import { AnnouncementBar, MEASURE_HEADER_SCRIPT, SiteHeader } from "@/components/layout";
 import { StructuredData } from "@/components/seo/structured-data";
 import { SITE } from "@/content/site";
 import { BRAND_HEX } from "@/styles/brand-constants";
@@ -46,11 +46,15 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     /* data-scroll-behavior: Next 16 no longer overrides scroll-behavior during
        navigation. Without it a nav click smooth-scrolls the whole document and
-       fights the mandatory scroll-snap container on /scents. */
+       fights the mandatory scroll-snap container on /scents.
+       suppressHydrationWarning: the header's inline script below sets
+       --header-h on <html> before React hydrates it (header-height.ts). It
+       covers <html>'s own attributes only, nothing inside it. */
     <html
       lang="en"
       data-scroll-behavior="smooth"
       className={`${cormorant.variable} ${lora.variable}`}
+      suppressHydrationWarning
     >
       <body>
         <a
@@ -62,6 +66,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <StructuredData />
         <AnnouncementBar />
         <SiteHeader />
+        <script dangerouslySetInnerHTML={{ __html: MEASURE_HEADER_SCRIPT }} />
         <main id="main" tabIndex={-1}>
           {children}
         </main>

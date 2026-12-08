@@ -1,11 +1,12 @@
 import { expect, test } from "@playwright/test";
 
-/** The five nav destinations, in artboard order, with each page's own h1. */
+/** The six nav destinations — five from the artboards, plus Order — with each page's own h1. */
 const NAV = [
   { label: "Home", path: "/", heading: "Scents that speak to you" },
   { label: "Events", path: "/events", heading: "A luxury perfume bar for your event." },
   { label: "Experience", path: "/experience", heading: "Your guests become the perfumer." },
   { label: "Scents", path: "/scents", heading: "Our Scents" },
+  { label: "Order", path: "/order", heading: "Order a bottle." },
   { label: "About", path: "/about", heading: "A Dallas house of memory." },
 ] as const;
 
@@ -102,15 +103,74 @@ test.describe("the shell, at every width", () => {
       page.getByRole("banner").getByRole("link", { name: "Book an Event" }),
     ).toBeVisible();
   });
+
+  /*
+   * The scroll offset and the scent deck's panes follow the header's real
+   * height (globals.css, --nav-h). An inline script measures it as the page
+   * is parsed, and again whenever the header re-wraps; were it left to the
+   * header's effect, which runs only after hydration, the panes would be laid
+   * out for the no-JavaScript fallback first and grow by up to 102px as the
+   * page hydrated. With the app's scripts blocked, only the inline one runs.
+   */
+  test("clears the real header from the first paint, before the page hydrates", async ({
+    page,
+    viewport,
+  }) => {
+    await page.route("**/_next/static/**/*.js", (route) => route.abort());
+    await page.goto("/scents");
+    const read = () =>
+      page.evaluate(() => {
+        const root = document.documentElement;
+        const header = document.getElementById("site-header")?.getBoundingClientRect().height;
+        return {
+          published: root.style.getPropertyValue("--header-h"),
+          measured: `${String(Math.ceil(header ?? 0))}px`,
+          offset: parseFloat(getComputedStyle(root).scrollPaddingTop),
+        };
+      });
+    const first = await read();
+    expect(first.published).toBe(first.measured);
+    expect(first.offset).toBe(Math.max(79, parseFloat(first.measured)));
+
+    // Re-wrapped — as a scrollbar or a late font can do before hydration —
+    // it is measured again.
+    const width = viewport?.width === 1024 ? 1440 : 1024;
+    await page.setViewportSize({ width, height: viewport?.height ?? 900 });
+    await expect
+      .poll(async () => {
+        const now = await read();
+        return now.published === now.measured && now.measured !== first.measured;
+      })
+      .toBe(true);
+  });
+});
+
+test.describe("without JavaScript", () => {
+  test.use({ javaScriptEnabled: false });
+
+  // Nothing measures the header, so the offset falls back to the tallest the
+  // header gets at this width: an anchor may land a little low, never under it.
+  test("nothing lands under the header", async ({ page }) => {
+    await page.goto("/scents");
+    const { header, offset } = await page.evaluate(() => ({
+      header: document.getElementById("site-header")?.getBoundingClientRect().height ?? 0,
+      offset: parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop),
+    }));
+    expect(offset).toBeGreaterThanOrEqual(header);
+  });
 });
 
 test.describe("footers", () => {
   const FOOTERS = [
-    { path: "/", links: ["Home", "Scents", "Experience", "Events", "About", "Book an Event"] },
+    {
+      path: "/",
+      links: ["Home", "Scents", "Order", "Experience", "Events", "About", "Book an Event"],
+    },
     { path: "/about", links: ["Home", "Booking"] },
     { path: "/events", links: ["Home", "Booking"] },
     { path: "/experience", links: ["Home", "Events", "Booking"] },
-    { path: "/scents", links: ["Home", "Experience", "Booking"] },
+    { path: "/scents", links: ["Home", "Experience", "Order", "Booking"] },
+    { path: "/order", links: ["Home", "Scents", "Booking"] },
   ] as const;
 
   for (const footer of FOOTERS) {

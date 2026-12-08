@@ -5,10 +5,14 @@
  * misplaced `process.env` can inline a secret into a client chunk, where anyone
  * who views source can read it. This catches both.
  *
- * The one secret today is CALENDLY_TOKEN, read by
- * `features/booking/lib/calendly-api.ts`. The rest of the list is the shape of
- * the credentials this site will hold when Shopify and payments land — add a
- * name here whenever a secret is introduced.
+ * The secrets today are CALENDLY_TOKEN, read by
+ * `features/booking/lib/calendly-api.ts`, and SHOPIFY_STOREFRONT_PRIVATE_TOKEN,
+ * read by `features/order/lib/config.ts`. The Admin, webhook and Stripe names
+ * guard credentials the site does not hold yet — add a name here whenever a
+ * secret is introduced.
+ *
+ * Names are matched, not values, so a NEXT_PUBLIC_ copy of a secret would slip
+ * past this; tests/unit/order-boundaries.test.ts forbids that in the source.
  *
  * Run after `next build`.
  */
@@ -23,6 +27,18 @@ const FORBIDDEN = [
   {
     needle: "api.calendly.com",
     why: "only the server calls Calendly's API — the token-bearing client has leaked",
+  },
+  {
+    needle: "SHOPIFY_STOREFRONT_PRIVATE_TOKEN",
+    why: "the Shopify Storefront private token is server-only",
+  },
+  {
+    needle: "Shopify-Storefront-Private-Token",
+    why: "only the server calls the Storefront API — the token-bearing client has leaked",
+  },
+  {
+    needle: "graphql.json",
+    why: "only the server calls Shopify's Storefront API endpoint",
   },
   { needle: "SHOPIFY_ADMIN_ACCESS_TOKEN", why: "the Shopify Admin token is server-only" },
   { needle: "SHOPIFY_WEBHOOK_SECRET", why: "webhook signing secret is server-only" },

@@ -12,7 +12,7 @@ import AxeBuilder from "@axe-core/playwright";
 // 190px numeral the loudest thing on the page. See docs/DESIGN-PARITY.md.
 const DECORATIVE = ".text-numeral";
 
-const ROUTES = ["/", "/scents", "/experience", "/events", "/about", "/booking"] as const;
+const ROUTES = ["/", "/scents", "/order", "/experience", "/events", "/about", "/booking"] as const;
 
 for (const route of ROUTES) {
   test(`${route} has no WCAG 2.2 AA violations`, async ({ page }) => {

@@ -1,8 +1,9 @@
 # Deployment
 
 The site is a standard Next.js 16 app and deploys to Vercel with no custom build
-configuration. Every route is statically prerendered except `/api/availability`,
-which reads Calendly at request time.
+configuration. Every route is statically prerendered except three that render
+per request: `/api/availability`, which reads Calendly, and `/order` and
+`/order/checkout`, which read the buyer's cart from Shopify.
 
 ```bash
 npm install
@@ -22,24 +23,33 @@ npm run dev
 **No secret is committed to this repository.** A change to any of these takes
 effect on the next deployment.
 
-| Variable              | Scope      | Environments        | Notes                                                                                                                      |
-| --------------------- | ---------- | ------------------- | -------------------------------------------------------------------------------------------------------------------------- |
-| `CALENDLY_TOKEN`      | **Secret** | Production, Preview | Calendly personal access token, scopes `users:read` and `event_types:read` only. Mark it **Sensitive**. See Booking below. |
-| `CALENDLY_EVENT_SLUG` | Plain      | Production, Preview | Optional. Only needed if the Calendly account ever has more than one active event type — the slug of the one to book.      |
+Vercel's form asks for each variable's type: **Secret** (write-only once saved)
+or **Config** (readable).
+
+| Variable                           | Type       | Environments        | Notes                                                                                                                                         |
+| ---------------------------------- | ---------- | ------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| `CALENDLY_TOKEN`                   | **Secret** | Production, Preview | Calendly personal access token, scopes `users:read` and `event_types:read` only. See Booking below.                                           |
+| `CALENDLY_EVENT_SLUG`              | Config     | Production, Preview | Optional. Only needed if the Calendly account ever has more than one active event type — the slug of the one to book.                         |
+| `SHOPIFY_STORE_DOMAIN`             | Config     | Production, Preview | The store's `<handle>.myshopify.com` address, from Shopify's Settings → Domains. See Ordering below and `docs/SHOPIFY.md`.                    |
+| `SHOPIFY_STOREFRONT_PRIVATE_TOKEN` | **Secret** | Production, Preview | The Headless channel's **private** Storefront API access token. The name must be exact: with a `NEXT_PUBLIC_` prefix the site doesn't see it. |
 
 The canonical origin is not an environment variable. It is `SITE.url` in
 `src/content/site.ts`, which the metadata, sitemap, robots file and structured
 data all read.
 
-`CALENDLY_API_BASE` also exists, for the end-to-end suite only: Playwright points
-it at `tests/mocks/calendly-api.mjs`. Never set it in Vercel.
+`CALENDLY_API_BASE` and `SHOPIFY_STOREFRONT_API_BASE` also exist, for the
+end-to-end suite only: Playwright points them at `tests/mocks/calendly-api.mjs`
+and `tests/mocks/shopify-storefront.mjs`. Never set them in Vercel — the Shopify
+one is ignored there anyway.
 
 Without `CALENDLY_TOKEN` the site still builds and runs; `/booking` shows an
 honest "online booking is briefly unavailable" panel with an Instagram link
-instead of a calendar that cannot book.
+instead of a calendar that cannot book. Without both Shopify values, `/order`
+says "Opening soon" the same way.
 
-`scripts/audit-bundle.mjs` fails the build if `CALENDLY_TOKEN`, or any code that
-calls `api.calendly.com`, reaches a client chunk.
+`scripts/audit-bundle.mjs` fails `npm run verify` — in CI, not in Vercel's own
+build — if a token name, or code that calls Calendly's or Shopify's API,
+reaches a client chunk.
 
 ## Booking
 
@@ -114,7 +124,7 @@ calendar. Calendly's window refuses it, so it cannot double-book.
 5. **Token** — Automations → Integrations & apps → API & Webhooks → Get a token
    now. Scopes `users:read` and `event_types:read`, nothing else: that token can
    read the schedule and cannot book, cancel or change anything. Copy it into
-   `CALENDLY_TOKEN` in Vercel as Sensitive.
+   `CALENDLY_TOKEN` in Vercel, type Secret.
 
 ### When something is wrong
 
@@ -143,3 +153,40 @@ On a preview deployment, with the token set for Preview:
    emails arrive, and phone, occasion and notes appear on the booking in Calendly.
 4. Reload within a minute or two: the booked time is gone from the calendar.
 5. Cancel the test booking in Calendly.
+
+## Ordering
+
+Bottles are sold through **Shopify Basic**. This site is the storefront;
+Shopify is the checkout and everything after it.
+
+```
+Browser                          This server                          Shopify
+───────                          ───────────                          ───────
+GET /order ───────────────────> page: catalog (cached 5 min) ── private token ──> Storefront API
+                                      cart (never cached) ──────────────────────>  2026-10
+Add / Update / Remove ── POST ─> Server Actions ─────────────────────────────────>  cart mutations
+                                 cart id in an httpOnly cookie on /order
+Checkout ── GET ──────────────> /order/checkout ── fresh checkout URL ──────────>
+         <── 303 ───────────────┘
+browser follows ─────────────────────────────────────────────────────────────────> hosted checkout
+```
+
+- **Only this server talks to Shopify**, with the Headless channel's private
+  token. The browser never does until it is sent to checkout, so the
+  Content-Security-Policy in `src/proxy.ts` needed no change, and no secret is
+  ever in the page.
+- **Without both values** `/order` says "Opening soon", asks not to be indexed,
+  is left out of the sitemap, and calls nothing. The deployment after both
+  values are added opens it — no code change.
+- **What Shopify must hold** for a bottle to appear, and every setup step:
+  `docs/SHOPIFY.md`. Prices, stock and "Sold out" come from Shopify. The
+  scents' photographs and the `/scents` page are this site's own content.
+- **One parcel per order.** Alcohol-based perfume ships by ground only, and the
+  site caps every order at 16 fl oz (`src/content/order.ts`), reading each
+  bottle's size from its Shopify "Size" option.
+- **Shopify-shaped links** — `/products/…`, `/collections/…`, `/cart`, which
+  Shopify's emails and its redirect theme can send here — redirect to `/order`
+  (`next.config.ts`).
+
+Failures log one line each, prefixed `[order]`, without the token or any cart
+id. `docs/SHOPIFY.md` has the table of what each one means.

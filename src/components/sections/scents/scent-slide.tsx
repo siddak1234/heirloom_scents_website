@@ -10,7 +10,9 @@ import { slideGradient, type Scent } from "@/content/scents";
  *
  * Below `desk` the slide is at least one screen tall and grows to fit its copy,
  * rather than holding the artboard's fixed height, which clips the description
- * on a phone. See docs/DESIGN-PARITY.md.
+ * on a phone. Its 48px padding keeps the copy inside one pane on a 375 × 629
+ * phone under the 180px header, so the deck still snaps to every slide. See
+ * docs/DESIGN-PARITY.md.
  */
 export function ScentSlide({
   scent,
@@ -40,7 +42,7 @@ export function ScentSlide({
       />
       <div className="absolute inset-0" style={{ background: slideGradient(scent.overlay) }} />
 
-      <div className="relative mx-auto grid h-full max-w-wide items-center gap-12 px-6 py-20 desk:grid-cols-[1.1fr_1fr] desk:px-18 desk:py-0">
+      <div className="relative mx-auto grid h-full max-w-wide items-center gap-12 px-6 py-12 desk:grid-cols-[1.1fr_1fr] desk:px-18 desk:py-0">
         <div>
           <NumberMark variant="inline">No.&nbsp;{pad2(scent.index)}</NumberMark>
           <h2

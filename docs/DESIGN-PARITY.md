@@ -66,7 +66,7 @@ state to style — it lists only times Calendly reports open.
 | Background videos are plain `<video>`                                     | `aria-hidden`, `tabIndex={-1}` — decorative. The lightbox player is user-invoked and keeps its controls                       |
 | Scent index rail idle steps at `cream/50` and `cream/40`                  | `cream/70` and `cream/60`. The rail sits at the right edge where the slide gradient is thinnest (0.22), over bare photography |
 
-All six routes pass axe at WCAG 2.2 AA with zero violations, measured under
+All seven routes pass axe at WCAG 2.2 AA with zero violations, measured under
 `prefers-reduced-motion` so axe sees settled state rather than mid-transition
 opacity.
 
@@ -86,16 +86,48 @@ film grid 4 → 2 columns, the photo interlude 400px → 320px, `h1` → 42px an
 Four deviations, all on the scent deck, where the artboard's fixed geometry
 breaks on a phone:
 
-| Artboard                                                     | Implementation                                          | Why                                                                                                                                                                                                                                                                                                                                                                                                              |
-| ------------------------------------------------------------ | ------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `scroll-snap-type: y mandatory` on `<html>` at every width   | `mandatory` from `desk` up, `proximity` below it        | `mandatory` forces the resting position onto a snap point, so a slide taller than the viewport has its tail permanently unreachable. Desktop slides are a fixed height and cannot overflow, so mandatory is safe there. A phone slide has a floor, not a fixed height, and can grow past the screen at a large accessibility text size — `proximity` still lands the deck on a slide edge but never strands text |
-| Slides fixed at `calc(100vh - 79px)` with `overflow: hidden` | At least `100svh` below `desk`, growing to fit its copy | The artboard's fixed height clips the description at 390px. The first port floored it at a flat 560px, which is _shorter_ than every phone viewport bar the SE — a Pixel 7 showed 1.5 slides at once. `svh` is the right unit: `vh` is Safari's large viewport and overshoots while the toolbar shows, and `dvh` reflows mid-scroll                                                                              |
-| Slide copy padded `0 72px` on an inner div                   | 24px below `desk`                                       | The artboard's own `24px !important` targets `section`; the padding is on a child, so mobile gets 96px a side and a 198px measure                                                                                                                                                                                                                                                                                |
-| The index rail fixed at `right: 30px` at every width         | Hidden below `desk`                                     | It lands on top of the slide copy                                                                                                                                                                                                                                                                                                                                                                                |
+| Artboard                                                     | Implementation                                                                                      | Why                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
+| ------------------------------------------------------------ | --------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `scroll-snap-type: y mandatory` on `<html>` at every width   | The same, dropping to `proximity` only while a slide is taller than the snapport                    | `mandatory` forces the resting position onto a snap point, so a slide taller than the snapport has its tail permanently unreachable. Desktop slides are a fixed height and cannot overflow. A phone slide has a floor, not a fixed height, and can grow past the screen at a large accessibility text size — `SnapScope` then relaxes the deck to `proximity`, which still lands on a slide edge but never strands text                                                                                                                                                                                                               |
+| Slides fixed at `calc(100vh - 79px)` with `overflow: hidden` | At least `calc(100svh - --nav-h)` below `desk`, growing to fit its copy, padded 48px top and bottom | The artboard's fixed height clips the description at 390px. The first port floored it at a flat 560px, which is _shorter_ than every phone viewport bar the SE — a Pixel 7 showed 1.5 slides at once. `svh` is the right unit: `vh` is Safari's large viewport and overshoots while the toolbar shows, and `dvh` reflows mid-scroll. The padding is the port's own (the artboard centres the copy in its fixed height): 48px keeps the tallest slide, 434px at 375px wide, inside the 448px snapport a 375 × 629 phone has under the 180px header, so the deck stays `mandatory` on every phone from 360 × 640 up; at 80px it did not |
+| Slide copy padded `0 72px` on an inner div                   | 24px below `desk`                                                                                   | The artboard's own `24px !important` targets `section`; the padding is on a child, so mobile gets 96px a side and a 198px measure                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
+| The index rail fixed at `right: 30px` at every width         | Hidden below `desk`                                                                                 | It lands on top of the slide copy                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
 
 **No mobile drawer.** The artboards wrap the whole nav bar into centred rows
 below 861px, and that is what ships. A hamburger would be invention, so the
-first port's drawer is deleted.
+first port's drawer is deleted. (The order page's cart drawer is a different
+thing — the owner asked for it; see below.)
+
+**Six links wrap three and three.** The artboards draw five links. With Order
+added they need 373px in a row below `desk` (368px at `desk`, whose gaps are a
+pixel narrower), so the links wrap at 420px and narrower, and on desk windows
+from 861 to 1045px, where the artboards' flex row would leave the last link
+alone on a line. The links sit in two halves that wrap as units: where
+everything fits the halves form one row, identical to the artboard; where it
+does not, the nav breaks between them.
+
+**The nav offset follows the real header.** The artboards size the scent
+deck's panes and the scroll offset by a fixed 79px nav. Where the bar wraps,
+the sticky header is taller. Measured in Chromium and WebKit:
+
+| Width          | Header | Rows                                                     |
+| -------------- | ------ | -------------------------------------------------------- |
+| 420px and less | 180px  | links three and three, the wordmark, Book an Event       |
+| 421–425px      | 155px  | the six links, the wordmark, Book an Event               |
+| 426–644px      | 107px  | the six links; the wordmark and Book an Event            |
+| 645–812px      | 120px  | the six links and the wordmark; Book an Event            |
+| 813–860px      | 72px   | one row                                                  |
+| 861–1045px     | 82px   | the `desk` grid, its links three and three in their cell |
+| 1046px and up  | 72px   | the `desk` grid on one row                               |
+
+So `--nav-h` takes the measured height whenever it exceeds 79px. An inline
+script measures the header as the page is parsed, and again whenever it
+re-wraps (a scrollbar or a late font can do that before the page hydrates), so
+the first paint already has it and nothing moves when the page hydrates. From
+1046px up the header is 72px and the deck is pixel-identical to the artboard.
+Without JavaScript nothing measures it, and the offset falls back to the
+tallest the header gets — 82px at `desk`, 181px below it: a pane can start a
+little low (3px on the desktop artboard), never under it.
 
 ---
 
@@ -166,16 +198,19 @@ they are content, and live in `src/content/scents.ts`.
 Not deviations for a technical reason — content the owner revised after launch,
 recorded so the artboards are not mistaken for the current spec.
 
-| Artboard                                                     | Now                                                                                                            | When       |
-| ------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------- | ---------- |
-| Announcement: "Now booking fall and winter 2026 dates"       | "Now booking dates for 2027"                                                                                   | 2026-10-27 |
-| Home: "Tried & Treasured — Popular combinations", four cards | Removed. The scent row now leads straight into the marquee                                                     | 2026-10-27 |
-| Home: "We are Heirloom." and one justified paragraph         | "Created for unforgettable celebrations.", two paragraphs and an italic closing line; label and link unchanged | 2026-10-27 |
-| Events: the second film                                      | The studio's own October 2026 event reel                                                                       | 2026-10-27 |
-| Events: Private Events photographed with `brand-glasses`     | `brand-bar-dispensers` — the bar itself. `brand-glasses` stays in the home filmstrip                           | 2026-10-27 |
-| Home: the story block's `brand-gold-stand` photograph        | `brand-bar-cart` — the Perfume Bar cart. `brand-gold-stand` stays on the second hero slide                     | 2026-10-27 |
-| Experience hero: `photo-step2-blend` still, at 36%           | `reel-bar-pan`, a looping pan across the cart, at the same 36% under the same veil                             | 2026-10-27 |
-| Home footer and About: `@heirloomscents` as plain text       | A link to the Instagram profile, with Instagram's glyph from Simple Icons — Lucide has no brand marks          | 2026-12-07 |
+| Artboard                                                     | Now                                                                                                                                                                                                                                       | When       |
+| ------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------- |
+| Announcement: "Now booking fall and winter 2026 dates"       | "Now booking dates for 2027"                                                                                                                                                                                                              | 2026-10-27 |
+| Home: "Tried & Treasured — Popular combinations", four cards | Removed. The scent row now leads straight into the marquee                                                                                                                                                                                | 2026-10-27 |
+| Home: "We are Heirloom." and one justified paragraph         | "Created for unforgettable celebrations.", two paragraphs and an italic closing line; label and link unchanged                                                                                                                            | 2026-10-27 |
+| Events: the second film                                      | The studio's own October 2026 event reel                                                                                                                                                                                                  | 2026-10-27 |
+| Events: Private Events photographed with `brand-glasses`     | `brand-bar-dispensers` — the bar itself. `brand-glasses` stays in the home filmstrip                                                                                                                                                      | 2026-10-27 |
+| Home: the story block's `brand-gold-stand` photograph        | `brand-bar-cart` — the Perfume Bar cart. `brand-gold-stand` stays on the second hero slide                                                                                                                                                | 2026-10-27 |
+| Experience hero: `photo-step2-blend` still, at 36%           | `reel-bar-pan`, a looping pan across the cart, at the same 36% under the same veil                                                                                                                                                        | 2026-10-27 |
+| The nav's five destinations                                  | Six: Order after Scents, styled like the others; wrapped, they break three and three (see Responsive). Also in the home Quick Links and the `/scents` footer                                                                              | 2026-12-08 |
+| No order page                                                | `/order`, which no artboard draws. Built from existing pieces — `Plate`, `Eyebrow`, `FormHeading`, `Field`/`Select`, `Button`, the split footer — with the scent bottle on the left and the scents, quantity and Add to cart on the right | 2026-12-08 |
+| No cart                                                      | A cart drawer sliding in from the right: a modal dialog with JavaScript, a `#cart` target without it                                                                                                                                      | 2026-12-08 |
+| Home footer and About: `@heirloomscents` as plain text       | A link to the Instagram profile, with Instagram's glyph from Simple Icons — Lucide has no brand marks                                                                                                                                     | 2026-12-07 |
 
 ---
 

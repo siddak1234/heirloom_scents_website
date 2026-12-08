@@ -136,11 +136,34 @@
   --breakpoint-desk: 861px;
 }
 
+/* The one height rule, used by the cart alone. On a short screen — a phone on
+   its side — the cart's fixed header, answer and checkout leave no room for
+   its lines, so there the whole panel scrolls instead. It is not a width
+   breakpoint: the design's single line is still `desk`. */
+@custom-variant short (@media (max-height: 32rem));
+
 /* Values that must not generate utilities. 79px is the design's own constant:
    the scent deck sizes every slide at calc(100vh - 79px) and offsets its
-   scroll by the same figure, so the two must agree. */
+   scroll by the same figure, so the two must agree.
+
+   It is a floor, not a fixed figure. Below the widths the design drew, the
+   header wraps onto extra rows and grows past 79px — 82px from 861 to 1045px,
+   120px from 645 to 812px, 107px from 426 to 644px, 155px from 421 to 425px
+   and 180px at 420px and below — which would leave the top of every pane
+   under it. Its measured height is published as --header-h, before the first
+   paint and then as it changes (header-height.ts), and the larger of the two
+   wins. On the desktop artboard the header is 72px, so 79px still governs
+   there and the deck is unchanged.
+
+   Without JavaScript nothing measures it, so the fallback is the tallest the
+   header gets — 82px at desk, 181px below it: a pane may start a little lower
+   than it needs to, but never under the header. */
 :root {
-  --nav-h: 79px;
+  --nav-h: max(79px, var(--header-h, 82px));
+
+  @variant max-desk {
+    --nav-h: max(79px, var(--header-h, 181px));
+  }
 }
 
 /* ═══════════════════════════════════════════════════════════════════════════
