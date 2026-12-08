@@ -15,7 +15,7 @@ import type { ImageLoaderProps } from "next/image";
  * Safe on both sides of the server/client line: no environment, no secret.
  */
 
-/** Where Shopify hosts its photos: the only origin a photo is taken from, and the one img-src admits. */
+/** Where Shopify hosts its photos: the only origin a photo is taken from, and the one Shopify origin img-src admits. */
 export const SHOPIFY_CDN_ORIGIN = "https://cdn.shopify.com";
 
 /** For next/image: the photo at each width the browser may ask for, its version (`?v=`) kept. */

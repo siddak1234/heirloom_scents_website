@@ -1,5 +1,5 @@
 import { ArrowLink } from "@/components/primitives";
-import { ORDER_COPY } from "@/content/order";
+import { GENERIC_PICTURE, ORDER_COPY } from "@/content/order";
 import { INSTAGRAM_URL } from "@/content/site";
 import { OrderIntro } from "./order-intro";
 import { OrderPicture } from "./order-picture";
@@ -13,7 +13,7 @@ export function OrderUnavailable({ kind }: { readonly kind: "opening" | "loadErr
   const copy = ORDER_COPY[kind];
   return (
     <>
-      <OrderPicture picture="brand-bottles" alt={ORDER_COPY.genericPictureAlt} />
+      <OrderPicture picture={GENERIC_PICTURE} alt={ORDER_COPY.genericPictureAlt} />
       <div>
         <OrderIntro withIntro={false} />
         <div className="mt-9 border border-divider px-8 py-10">

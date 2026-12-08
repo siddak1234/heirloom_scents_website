@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { describe, expect, it } from "vitest";
-import { ORDER_COPY } from "@/content/order";
+import { GENERIC_PICTURE, ORDER_COPY } from "@/content/order";
 import {
   fitsOneParcel,
   MAX_ORDER_ML,
@@ -11,7 +11,6 @@ import {
   bottleVolumeMl,
   cartIdSchema,
   cartVolumeMl,
-  FALLBACK_PICTURE,
   isAcceptableCheckoutUrl,
   isPublicIp,
   lineFor,
@@ -218,7 +217,7 @@ describe("bottle sizes and the one-parcel limit", () => {
 
 describe("the catalog", () => {
   it("matches one product's Scent option to /scents, in /scents order, with each bottle's photo", () => {
-    const { catalog, hidden, shopifyPhotos, genericPicture } = toCatalog(
+    const { catalog, hidden, withShopifyPhoto, withGenericPicture } = toCatalog(
       products([
         {
           title: "Heirloom Eau de Parfum",
@@ -230,8 +229,8 @@ describe("the catalog", () => {
       ]),
     );
     expect(hidden).toEqual([]);
-    expect(shopifyPhotos).toEqual([]);
-    expect(genericPicture).toEqual([]);
+    expect(withShopifyPhoto).toEqual([]);
+    expect(withGenericPicture).toEqual([]);
     expect(catalog.items.map((i) => i.name)).toEqual(["Saffron Amber", "Golden Vanilla"]);
     expect(catalog.items[0]).toEqual({
       variantId: "gid://shopify/ProductVariant/1",
@@ -255,7 +254,7 @@ describe("the catalog", () => {
   });
 
   it("names any other option, so no two bottles share a label", () => {
-    const { catalog, genericPicture } = toCatalog(
+    const { catalog, withGenericPicture } = toCatalog(
       products([
         // The scents under an option not named Scent.
         {
@@ -285,14 +284,14 @@ describe("the catalog", () => {
     ]);
     // Still Golden Vanilla's bottle; the others can't be matched, and are logged.
     expect(catalog.items[0]?.picture).toBe("bottle-golden-vanilla");
-    expect(genericPicture).toEqual([
+    expect(withGenericPicture).toEqual([
       "Eau de Parfum — Citrus Rose (no photo in Shopify)",
       "Eau de Parfum — Ivory Petals (no photo in Shopify)",
     ]);
   });
 
   it("lists a scent the site doesn't know last, with the generic picture when Shopify has no photo of it", () => {
-    const { catalog, shopifyPhotos, genericPicture } = toCatalog(
+    const { catalog, withShopifyPhoto, withGenericPicture } = toCatalog(
       products([
         { title: "Winter Ember", variants: [variant(9, [size("30 mL")])] },
         { title: "Berry Cloud", variants: [variant(7, [size("50 mL")], { available: false })] },
@@ -300,13 +299,13 @@ describe("the catalog", () => {
     );
     expect(catalog.items.map((i) => i.name)).toEqual(["Berry Cloud", "Winter Ember"]);
     expect(catalog.items[1]).toMatchObject({
-      picture: FALLBACK_PICTURE,
+      picture: GENERIC_PICTURE,
       photo: null,
       pictureAlt: ORDER_COPY.genericPictureAlt,
     });
     expect(catalog.items[0]?.available).toBe(false);
-    expect(shopifyPhotos).toEqual([]);
-    expect(genericPicture).toEqual(["Winter Ember (no photo in Shopify)"]);
+    expect(withShopifyPhoto).toEqual([]);
+    expect(withGenericPicture).toEqual(["Winter Ember (no photo in Shopify)"]);
     expect(catalog.showSize).toBe(true);
   });
 
@@ -357,7 +356,7 @@ describe("photos from Shopify", () => {
 
   it("shows a scent the site has no photograph of with its own photo from Shopify", () => {
     // A product per scent: its main photo is the scent's, given to every variant.
-    const { catalog, shopifyPhotos, genericPicture } = toCatalog(
+    const { catalog, withShopifyPhoto, withGenericPicture } = toCatalog(
       products([{ title: "Winter Ember", main: ember, variants: [variant(9, [size("30 mL")])] }]),
     );
     expect(catalog.items[0]).toMatchObject({
@@ -365,8 +364,8 @@ describe("photos from Shopify", () => {
       photo: { url: ember.url, width: 1008, height: 889 },
       pictureAlt: "Winter Ember bottle",
     });
-    expect(shopifyPhotos).toEqual(["Winter Ember"]);
-    expect(genericPicture).toEqual([]);
+    expect(withShopifyPhoto).toEqual(["Winter Ember"]);
+    expect(withGenericPicture).toEqual([]);
   });
 
   it("describes the photo with its alt text from Shopify, when it has some", () => {
@@ -385,7 +384,7 @@ describe("photos from Shopify", () => {
   });
 
   it("keeps the site's own photograph of a scent it knows, whatever Shopify holds", () => {
-    const { catalog, shopifyPhotos } = toCatalog(
+    const { catalog, withShopifyPhoto } = toCatalog(
       products([
         {
           title: "Saffron Amber",
@@ -398,7 +397,7 @@ describe("photos from Shopify", () => {
       photo: null,
       pictureAlt: "Saffron Amber bottle",
     });
-    expect(shopifyPhotos).toEqual([]);
+    expect(withShopifyPhoto).toEqual([]);
   });
 
   const MAIN_PHOTO =
@@ -407,7 +406,7 @@ describe("photos from Shopify", () => {
   it("passes over the main photo of a product holding several scents, which no scent may own", () => {
     // Every other scent has a photo of its own, so only Cedar Smoke shows the
     // main photo — a group shot Shopify fills in because it was given none.
-    const { catalog, shopifyPhotos, genericPicture } = toCatalog(
+    const { catalog, withShopifyPhoto, withGenericPicture } = toCatalog(
       products([
         {
           title: "Eau de Parfum",
@@ -422,12 +421,12 @@ describe("photos from Shopify", () => {
     );
     expect(catalog.items[2]).toMatchObject({
       name: "Cedar Smoke",
-      picture: FALLBACK_PICTURE,
+      picture: GENERIC_PICTURE,
       photo: null,
       pictureAlt: ORDER_COPY.genericPictureAlt,
     });
-    expect(shopifyPhotos).toEqual([]);
-    expect(genericPicture).toEqual([`Cedar Smoke (${MAIN_PHOTO})`]);
+    expect(withShopifyPhoto).toEqual([]);
+    expect(withGenericPicture).toEqual([`Cedar Smoke (${MAIN_PHOTO})`]);
 
     // Its own photo, given to it, but also the product's main one: Shopify
     // shows it for every variant without a photo, so it still can't be told apart.
@@ -445,7 +444,7 @@ describe("photos from Shopify", () => {
       ]),
     );
     expect(report.catalog.items[1]?.photo).toBeNull();
-    expect(report.genericPicture).toEqual([`Cedar Smoke (${MAIN_PHOTO})`]);
+    expect(report.withGenericPicture).toEqual([`Cedar Smoke (${MAIN_PHOTO})`]);
   });
 
   it("passes over a photo another scent shows too", () => {
@@ -458,7 +457,7 @@ describe("photos from Shopify", () => {
       ]),
     );
     expect(twoProducts.catalog.items.map((i) => i.photo)).toEqual([null, null]);
-    expect(twoProducts.genericPicture).toEqual([
+    expect(twoProducts.withGenericPicture).toEqual([
       "Cedar Smoke (shares its photo in Shopify with Winter Ember)",
       "Winter Ember (shares its photo in Shopify with Cedar Smoke)",
     ]);
@@ -477,7 +476,7 @@ describe("photos from Shopify", () => {
       ]),
     );
     expect(oneProduct.catalog.items.map((i) => i.photo)).toEqual([null, null]);
-    expect(oneProduct.genericPicture).toEqual([
+    expect(oneProduct.withGenericPicture).toEqual([
       "Cedar Smoke (shares its photo in Shopify with Winter Ember)",
       "Winter Ember (shares its photo in Shopify with Cedar Smoke)",
     ]);
@@ -485,7 +484,7 @@ describe("photos from Shopify", () => {
 
   it("knows one scent under a Scent option whatever its other options, case or spacing", () => {
     const own = photo("winter-ember.jpg");
-    const { catalog, shopifyPhotos, genericPicture } = toCatalog(
+    const { catalog, withShopifyPhoto, withGenericPicture } = toCatalog(
       products([
         {
           title: "Eau de Parfum",
@@ -514,8 +513,8 @@ describe("photos from Shopify", () => {
       ["Winter Ember — Extrait", own.url],
       ["winter  ember — EDP", own.url],
     ]);
-    expect(shopifyPhotos).toEqual(["Winter Ember — Extrait", "winter  ember — EDP"]);
-    expect(genericPicture).toEqual([]);
+    expect(withShopifyPhoto).toEqual(["Winter Ember — Extrait", "winter  ember — EDP"]);
+    expect(withGenericPicture).toEqual([]);
   });
 
   it("counts other options as possibly the scent when there is no Scent option", () => {
@@ -533,7 +532,7 @@ describe("photos from Shopify", () => {
       ]),
     );
     expect(misnamed.catalog.items.map((i) => i.photo)).toEqual([null, null]);
-    expect(misnamed.genericPicture).toEqual([
+    expect(misnamed.withGenericPicture).toEqual([
       `Eau de Parfum — Cedar Smoke (${MAIN_PHOTO})`,
       `Eau de Parfum — Winter Ember (${MAIN_PHOTO})`,
     ]);
@@ -555,7 +554,7 @@ describe("photos from Shopify", () => {
   });
 
   it("shares a photo between the sizes of one scent, and between variants the page leaves off", () => {
-    const { catalog, shopifyPhotos, hidden } = toCatalog(
+    const { catalog, withShopifyPhoto, hidden } = toCatalog(
       products([
         {
           title: "Winter Ember",
@@ -568,7 +567,7 @@ describe("photos from Shopify", () => {
       ]),
     );
     expect(catalog.items.map((i) => i.photo?.url)).toEqual([ember.url, ember.url]);
-    expect(shopifyPhotos).toEqual(["Winter Ember"]);
+    expect(withShopifyPhoto).toEqual(["Winter Ember"]);
     expect(hidden).toEqual(['Winter Ember — Winter Ember, Size "Gift set"']);
   });
 
@@ -593,7 +592,7 @@ describe("photos from Shopify", () => {
     for (const image of refused) {
       const report = tried(image);
       expect(report.catalog.items[0]?.photo, JSON.stringify(image)).toBeNull();
-      expect(report.genericPicture).toEqual([
+      expect(report.withGenericPicture).toEqual([
         `Winter Ember (its photo isn't on Shopify's CDN (${SHOPIFY_CDN_ORIGIN}))`,
       ]);
     }

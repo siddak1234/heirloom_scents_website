@@ -1,17 +1,10 @@
 import { Plate } from "@/components/primitives";
 import { image, type ImageKey } from "@/content/media-manifest";
+import { BOTTLE_PHOTO_RATIO } from "@/content/scents";
 import type { ShopifyPhoto } from "../schema";
 import { ShopifyPhotoPlate } from "./shopify-photo-plate";
 
 const SIZES = "(max-width: 860px) 100vw, 50vw";
-
-/**
- * The shape of the site's bottle photographs — every scent's is 1024 × 572, or
- * that shape larger. A photo from Shopify is cropped to it, so a new scent
- * sits in the same frame as the rest.
- */
-const BOTTLE = image("bottle-berry-cloud");
-const BOTTLE_RATIO = `${String(BOTTLE.width)}/${String(BOTTLE.height)}`;
 
 /**
  * The bottle on the left. Matted like every photograph on the site, at the
@@ -35,7 +28,7 @@ export function OrderPicture({
   return (
     <figure className="desk:sticky desk:top-[calc(var(--nav-h)+32px)] desk:self-start">
       {photo ? (
-        <ShopifyPhotoPlate photo={photo} alt={alt} ratio={BOTTLE_RATIO} sizes={SIZES} />
+        <ShopifyPhotoPlate photo={photo} alt={alt} ratio={BOTTLE_PHOTO_RATIO} sizes={SIZES} />
       ) : (
         <Plate
           src={picture}

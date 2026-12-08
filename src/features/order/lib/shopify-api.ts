@@ -170,15 +170,15 @@ async function fetchCatalog(): Promise<Catalog> {
         `[order] Not offered on /order — no readable Size option (e.g. "50 mL"), so the 16 fl oz parcel limit can't be checked: ${report.hidden.join("; ")}`,
       );
     }
-    if (report.shopifyPhotos.length) {
+    if (report.withShopifyPhoto.length) {
       // Expected for a new scent; it also catches a /scents scent whose name in Shopify doesn't match.
       console.info(
-        `[order] Not on /scents, so listed last, with a photo from Shopify: ${report.shopifyPhotos.join(", ")}`,
+        `[order] Not on /scents, so listed last, with a photo from Shopify: ${report.withShopifyPhoto.join(", ")}`,
       );
     }
-    if (report.genericPicture.length) {
+    if (report.withGenericPicture.length) {
       console.warn(
-        `[order] Shown with the generic picture — not on /scents, and no usable photo of its own in Shopify: ${report.genericPicture.join("; ")}`,
+        `[order] Shown with the generic picture — not on /scents, and no usable photo of its own in Shopify: ${report.withGenericPicture.join("; ")}`,
       );
     }
     if (report.truncated) {

@@ -96,7 +96,7 @@ test.describe("the catalog", () => {
     await expect(page.locator("figure img")).toHaveAttribute("alt", "Saffron Amber bottle");
   });
 
-  test("choosing a scent shows its bottle; one with no photo anywhere gets the generic picture", async ({
+  test("choosing a scent shows its bottle; one whose only Shopify photo is its product's main one gets the generic picture", async ({
     page,
   }) => {
     await page.goto("/order");
