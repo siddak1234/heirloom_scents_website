@@ -39,8 +39,9 @@ data all read.
 
 `CALENDLY_API_BASE` and `SHOPIFY_STOREFRONT_API_BASE` also exist, for the
 end-to-end suite only: Playwright points them at `tests/mocks/calendly-api.mjs`
-and `tests/mocks/shopify-storefront.mjs`. Never set them in Vercel — the Shopify
-one is ignored there anyway.
+and `tests/mocks/shopify-storefront.mjs`. Don't set them in Vercel. Both are
+honoured only for a loopback address and never on Vercel (`src/lib/stand-in.ts`),
+so a stray value can't send a token anywhere else.
 
 Without `CALENDLY_TOKEN` the site still builds and runs; `/booking` shows an
 honest "online booking is briefly unavailable" panel with an Instagram link

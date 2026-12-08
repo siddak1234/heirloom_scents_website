@@ -24,10 +24,10 @@ export function NewsletterForm() {
         event.preventDefault();
         const value = email.trim();
         if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(value)) {
-          setMessage("Enter a valid email address.");
+          setMessage(NEWSLETTER_COPY.invalid);
           return;
         }
-        setMessage("The list is not open yet — write to us and we’ll add you by hand.");
+        setMessage(NEWSLETTER_COPY.notOpen);
       }}
       className="mx-auto mt-7 flex max-w-[480px] flex-wrap justify-center gap-3"
     >

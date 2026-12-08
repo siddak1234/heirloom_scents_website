@@ -14,6 +14,14 @@ const MANUAL_MS = 9000;
 /** Copy fades out, the slide changes, copy fades back in. */
 const FADE_MS = 450;
 
+/*
+ * The artboard centres the 52px arrows on the slide, 32px in, which on a
+ * phone puts them over the subtitle. Below `desk` they are 44px circles in
+ * the bottom corners, centred on the slide bars (raised to 32px for them).
+ */
+const PHONE_ARROW =
+  "max-desk:top-auto max-desk:bottom-3 max-desk:size-11 max-desk:translate-y-0 max-desk:text-subtitle-xs";
+
 /** One slide's three-panel filmstrip. The outer panels are hidden below `desk`. */
 function Filmstrip({ slide, priority }: { slide: HeroSlide; priority: boolean }) {
   const panels = [
@@ -134,7 +142,7 @@ export function HeroSlideshow({ slides }: { readonly slides: readonly HeroSlide[
           advance(-1);
         }}
         aria-label="Previous slide"
-        className="absolute top-1/2 left-8 -translate-y-1/2"
+        className={cn("absolute top-1/2 left-8 -translate-y-1/2", PHONE_ARROW, "max-desk:left-6")}
       >
         <span aria-hidden="true">←</span>
       </RoundButton>
@@ -147,12 +155,12 @@ export function HeroSlideshow({ slides }: { readonly slides: readonly HeroSlide[
           advance(1);
         }}
         aria-label="Next slide"
-        className="absolute top-1/2 right-8 -translate-y-1/2"
+        className={cn("absolute top-1/2 right-8 -translate-y-1/2", PHONE_ARROW, "max-desk:right-6")}
       >
         <span aria-hidden="true">→</span>
       </RoundButton>
 
-      <div className="absolute bottom-[26px] left-1/2 flex -translate-x-1/2 gap-2.5">
+      <div className="absolute bottom-[26px] left-1/2 flex -translate-x-1/2 gap-2.5 max-desk:bottom-8">
         {slides.map((slide, i) => (
           <button
             key={slide.title}

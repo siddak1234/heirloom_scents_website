@@ -1,5 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 
+import { NEWSLETTER_COPY } from "@/content/home";
 import { SCENTS } from "@/content/scents";
 
 /**
@@ -205,16 +206,17 @@ test.describe("home — the rest of the page", () => {
     const status = form.getByRole("status");
 
     await form.getByRole("button", { name: "Subscribe" }).click();
-    await expect(status).toContainText("valid email");
+    await expect(status).toHaveText(NEWSLETTER_COPY.invalid);
 
     await form.getByPlaceholder("Your email").fill("not-an-email");
     await form.getByRole("button", { name: "Subscribe" }).click();
-    await expect(status).toContainText("valid email");
+    await expect(status).toHaveText(NEWSLETTER_COPY.invalid);
 
-    // A well-formed address is accepted, and says plainly that nothing was stored.
+    // A well-formed address is accepted, and says plainly that nothing was stored,
+    // pointing to Instagram — the site publishes no mailbox.
     await form.getByPlaceholder("Your email").fill("guest@example.com");
     await form.getByRole("button", { name: "Subscribe" }).click();
-    await expect(status).toContainText("not open yet");
+    await expect(status).toHaveText(NEWSLETTER_COPY.notOpen);
   });
 });
 

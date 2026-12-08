@@ -626,6 +626,10 @@ test.describe("without JavaScript", () => {
     await page.getByLabel("Quantity", { exact: true }).selectOption("3");
     await page.getByRole("button", { name: "Add to cart" }).click();
     await expect(status(page)).toHaveText("Added Golden Vanilla. Your cart has 3 bottles.");
+    // The answer is a new page, which keeps the bottle chosen rather than
+    // going back to the first in stock.
+    await expect(page.getByRole("radio", { name: /Golden Vanilla/ })).toBeChecked();
+    await expect(page.locator("figcaption")).toHaveText("Golden Vanilla · 50 mL");
 
     await page.getByRole("link", { name: "Cart (3)" }).click();
     const panel = page.locator("#cart");
