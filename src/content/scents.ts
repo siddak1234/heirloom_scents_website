@@ -139,9 +139,6 @@ export const SCENTS: readonly Scent[] = z
     },
   ]);
 
-/** Every scent's display name, for checking that a pairing names a real scent. */
-export const SCENT_NAMES: readonly string[] = SCENTS.map((scent) => scent.name);
-
 /**
  * The shape every scent's bottle photograph shares, as a CSS aspect-ratio:
  * 1024 × 572, or that shape larger. /order crops a new scent's photo from

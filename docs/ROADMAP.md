@@ -2,7 +2,16 @@
 
 What is left to build, with the decisions it depends on. Phases 1 and 2 are
 done, and so is the website half of Phase 3. What remains is setting up the
-Shopify store itself — `docs/SHOPIFY.md` is that checklist.
+Shopify store itself — `docs/SHOPIFY.md` is that checklist — and three content
+decisions that are the owner's:
+
+- **The newsletter.** The Subscribe band on `/` and `/events` checks the
+  address, then says the list isn't open yet. Connect a list provider, or
+  remove the band.
+- **The founder.** `/about` shows "Founder name & bio to come" and an empty mat
+  for the portrait.
+- **The © year.** Every footer prints `SITE.copyrightYear`, 2026. Keep it as
+  the year of first publication, or move it each January.
 
 The site is live at heirloomscents.com and matches the redesigned Claude Design
 project. `docs/DESIGN-PARITY.md` records every deviation; `docs/DEPLOYMENT.md`
@@ -14,19 +23,20 @@ covers environment and backends.
 
 ### 1. Booking: Calendly, free plan — DECIDED
 
-The booking screen is built and beautiful, and it is still the wrong thing to
+The booking screen was built and beautiful, and it was still the wrong thing to
 own.
 
-**The deciding argument is double-booking.** The current implementation has no
-connection to anyone's real calendar. `StaticAvailability` reports every
-non-Sunday, non-Monday slot as free, so it will take a 3:00 PM consultation that
-is already a dentist appointment, and nothing in the codebase can know otherwise
-without integrating Google or Outlook — which is most of what a scheduling
-product is. Reminders, reschedule, cancellation, timezone and DST correctness,
-and an owner-facing dashboard are all unbuilt and all standard in a scheduler.
+**The deciding argument was double-booking.** The implementation at the time
+had no connection to anyone's real calendar. `StaticAvailability` reported every
+non-Sunday, non-Monday slot as free, so it would take a 3:00 PM consultation
+that was already a dentist appointment, and nothing in the codebase could know
+otherwise without integrating Google or Outlook — which is most of what a
+scheduling product is. Reminders, reschedule, cancellation, timezone and DST
+correctness, and an owner-facing dashboard were all unbuilt and all standard in
+a scheduler.
 
-It also removes **Supabase and Resend from the critical path**: the booking stops
-evaporating the day it is embedded, with no API keys to provision.
+It also took **Supabase and Resend off the critical path**: the booking stopped
+evaporating the day it was embedded, with no API keys to provision.
 
 **Free plans differ sharply, and it decides which one.**
 
@@ -235,8 +245,8 @@ them.
 - [ ] Watch video bandwidth and image-optimization usage on the Vercel plan
 - [ ] Move the Storefront API off `2026-10` before 2027-10-16
       (`src/features/order/lib/storefront-queries.ts`)
-- [ ] Keep `announcement.notice` in `src/content/site.ts` current — it names a
-      year, and is the one string that goes stale on a calendar
+- [ ] Keep `announcement.notice` in `src/content/site.ts` current — it names the
+      booking year — and decide each January whether `copyrightYear` moves
 - [ ] Exclude this folder from whatever syncs `~/Desktop`. It has duplicated
       files into the working tree and once into `.git`, where it broke `git`
       outright

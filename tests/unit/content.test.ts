@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { existsSync } from "node:fs";
-import { BOTTLE_PHOTO_RATIO, SCENTS, SCENT_NAMES, slideGradient } from "@/content/scents";
+import { BOTTLE_PHOTO_RATIO, SCENTS, slideGradient } from "@/content/scents";
 import { HERO_SLIDES, HOME_COPY, TESTIMONIALS, VALUE_PROPS } from "@/content/home";
 import { EVENT_TYPES, EXPERIENCE_STEPS, INCLUDED, REELS } from "@/content/pages";
 import { SITE } from "@/content/site";
@@ -36,7 +36,10 @@ describe("scent library", () => {
   it("only pairs scents that exist", () => {
     for (const scent of SCENTS) {
       for (const pairing of scent.pairings) {
-        expect(SCENT_NAMES, `${scent.name} pairs with unknown "${pairing}"`).toContain(pairing);
+        expect(
+          SCENTS.map((s) => s.name),
+          `${scent.name} pairs with unknown "${pairing}"`,
+        ).toContain(pairing);
       }
     }
   });

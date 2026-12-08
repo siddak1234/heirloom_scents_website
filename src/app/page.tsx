@@ -7,7 +7,7 @@ import { StorySplit } from "@/components/patterns/story-split";
 import { TestimonialCarousel } from "@/components/patterns/testimonial-carousel";
 import { VideoBand } from "@/components/patterns/video-band";
 import { ButtonLink } from "@/components/primitives";
-import { HomeScentRow } from "@/components/sections/home";
+import { HomeScentRow } from "@/components/sections/home-scent-row";
 import {
   HERO_SLIDES,
   HOME_COPY,

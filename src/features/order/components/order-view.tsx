@@ -99,8 +99,8 @@ export function OrderView({
 
   if (!chosen) return null;
 
-  const cartMl = cart?.volumeMl ?? 0;
-  const roomFor = (item: CatalogItem) => maxAddable(cartMl, item.volumeMl);
+  const cartMl = cart?.totalMl ?? 0;
+  const roomFor = (item: CatalogItem) => maxAddable(cartMl, item.bottleMl);
   // Until the page hydrates — and without JavaScript — choosing another scent
   // can't re-render the form. So when the chosen bottle no longer fits, the
   // form stays open for any bottle that still does; the server holds each add

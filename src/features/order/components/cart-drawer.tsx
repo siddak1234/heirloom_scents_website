@@ -284,7 +284,7 @@ export function CartDrawer({
                   // and take the focused Update button with it.
                   key={line.variantId}
                   line={line}
-                  room={cart ? maxAddable(cart.volumeMl, line.bottleMl) : 0}
+                  room={cart ? maxAddable(cart.totalMl, line.bottleMl) : 0}
                   action={action}
                 />
               ))}

@@ -16,10 +16,10 @@ import { slideGradient, type Scent } from "@/content/scents";
  */
 export function ScentSlide({
   scent,
-  priority = false,
+  preload = false,
 }: {
   readonly scent: Scent;
-  readonly priority?: boolean;
+  readonly preload?: boolean;
 }) {
   const asset = image(scent.image);
   const headingId = `scent-${scent.slug}`;
@@ -35,7 +35,7 @@ export function ScentSlide({
         alt=""
         aria-hidden="true"
         fill
-        priority={priority}
+        preload={preload}
         sizes="100vw"
         className="object-cover"
         style={{ objectPosition: "center 40%" }}

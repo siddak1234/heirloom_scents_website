@@ -7,18 +7,27 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
  */
 
 const cacheCalls = vi.hoisted(
-  () => [] as { fn: (...args: unknown[]) => unknown; keyParts: string[] }[],
+  () =>
+    [] as {
+      fn: (...args: unknown[]) => unknown;
+      keyParts: string[];
+      options: { tags?: string[] } | undefined;
+    }[],
 );
 
 vi.mock("next/cache", () => ({
-  unstable_cache: (fn: (...args: unknown[]) => unknown, keyParts: string[]) => {
-    cacheCalls.push({ fn, keyParts });
+  unstable_cache: (
+    fn: (...args: unknown[]) => unknown,
+    keyParts: string[],
+    options?: { tags?: string[] },
+  ) => {
+    cacheCalls.push({ fn, keyParts, options });
     return fn;
   },
   refresh: vi.fn(),
 }));
 
-const { createCart, getCart, getCatalog, ShopifyError, ShopifyNotConfiguredError } =
+const { CATALOG_TAG, createCart, getCart, getCatalog, ShopifyError, ShopifyNotConfiguredError } =
   await import("@/features/order/lib/shopify-api");
 
 const TOKEN = "shpss_secret_token_value";
@@ -185,6 +194,8 @@ describe("the cached catalog", () => {
     expect(call?.fn.length).toBe(0);
     expect(call?.keyParts).toEqual(["order-catalog", "2", "2026-10", "heirloom.myshopify.com"]);
     expect(JSON.stringify(call?.keyParts)).not.toContain(TOKEN);
+    // The tag the actions expire when Shopify says the catalog is stale.
+    expect(call?.options?.tags).toEqual([CATALOG_TAG]);
   });
 
   it("logs a failure where it happens, so a swallowed refresh still leaves a trace", async () => {

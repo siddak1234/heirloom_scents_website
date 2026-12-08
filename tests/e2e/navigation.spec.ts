@@ -174,12 +174,18 @@ test.describe("footers", () => {
   ] as const;
 
   for (const footer of FOOTERS) {
-    test(`${footer.path} footer carries its own link set, all resolving`, async ({ page }) => {
+    test(`${footer.path} footer carries its own link set, all resolving`, async ({
+      page,
+      request,
+    }) => {
       await page.goto(footer.path);
       const region = page.locator("footer").last();
       for (const label of footer.links) {
         const link = region.getByRole("link", { name: label, exact: true });
         await expect(link).toHaveAttribute("href", /^\//);
+        const href = (await link.getAttribute("href")) ?? "";
+        const res = await request.get(href);
+        expect(res.status(), `${label} → ${href}`).toBeLessThan(400);
       }
     });
   }

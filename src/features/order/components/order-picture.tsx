@@ -35,7 +35,7 @@ export function OrderPicture({
           alt={alt}
           ratio={`${String(asset.width)}/${String(asset.height)}`}
           sizes={SIZES}
-          priority
+          preload
         />
       )}
       {caption ? (

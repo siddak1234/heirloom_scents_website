@@ -20,7 +20,7 @@ export default function EventsPage() {
   return (
     <>
       <VideoBand
-        src="reel-4"
+        src={EVENTS_COPY.heroVideo}
         opacity={0.55}
         veilFrom={40}
         veilTo={78}

@@ -113,7 +113,7 @@ const normalise = (s: string) => s.trim().replace(/\s+/g, " ").toLowerCase();
 
 const SCENT_BY_NAME = new Map(SCENTS.map((s) => [normalise(s.name), s]));
 
-function option(options: readonly SelectedOption[], name: string): string | null {
+function option(options: readonly SelectedOption[], name: "scent" | "size"): string | null {
   return options.find((o) => normalise(o.name) === name)?.value ?? null;
 }
 
@@ -330,7 +330,7 @@ export function toCatalog(data: ProductsData): CatalogReport {
           variantId: variant.id,
           name: scent.name,
           sizeLabel: size.label,
-          volumeMl: size.volumeMl,
+          bottleMl: size.volumeMl,
           price: formatMoney(variant.price),
           available: variant.availableForSale,
           picture: scent.picture,
@@ -344,7 +344,7 @@ export function toCatalog(data: ProductsData): CatalogReport {
   }
 
   // /scents order first, then anything the site doesn't know; smallest bottle first.
-  ranked.sort((a, b) => a.rank - b.rank || a.item.volumeMl - b.item.volumeMl || a.order - b.order);
+  ranked.sort((a, b) => a.rank - b.rank || a.item.bottleMl - b.item.bottleMl || a.order - b.order);
   const items = ranked.map((r) => r.item);
   const sizes = new Set(items.map((i) => i.sizeLabel.toLowerCase()));
 
@@ -445,7 +445,7 @@ export function toCartView(cart: ShopifyCart | null): CartView | null {
     totalQuantity: cart.totalQuantity,
     subtotal: formatMoney(cart.cost.subtotalAmount),
     // An unreadable size makes the cart's volume unknown: treat it as full.
-    volumeMl: Number.isFinite(volumeMl) ? volumeMl : MAX_ORDER_ML,
+    totalMl: Number.isFinite(volumeMl) ? volumeMl : MAX_ORDER_ML,
   };
 }
 

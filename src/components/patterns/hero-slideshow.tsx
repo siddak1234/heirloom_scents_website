@@ -23,7 +23,7 @@ const PHONE_ARROW =
   "max-desk:top-auto max-desk:bottom-3 max-desk:size-11 max-desk:translate-y-0 max-desk:text-subtitle-xs";
 
 /** One slide's three-panel filmstrip. The outer panels are hidden below `desk`. */
-function Filmstrip({ slide, priority }: { slide: HeroSlide; priority: boolean }) {
+function Filmstrip({ slide, preload }: { slide: HeroSlide; preload: boolean }) {
   const panels = [
     { key: slide.left, edge: true },
     { key: slide.center, edge: false },
@@ -43,7 +43,7 @@ function Filmstrip({ slide, priority }: { slide: HeroSlide; priority: boolean })
               alt=""
               aria-hidden="true"
               fill
-              priority={priority && !panel.edge}
+              preload={preload && !panel.edge}
               sizes="(max-width: 860px) 100vw, 40vw"
               className={cn(
                 "object-cover object-center",
@@ -113,7 +113,7 @@ export function HeroSlideshow({ slides }: { readonly slides: readonly HeroSlide[
           className="absolute inset-0 transition-opacity duration-1200 ease-brand"
           style={{ opacity: i === index ? 1 : 0 }}
         >
-          <Filmstrip slide={slide} priority={i === 0} />
+          <Filmstrip slide={slide} preload={i === 0} />
         </div>
       ))}
 

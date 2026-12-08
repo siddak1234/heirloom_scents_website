@@ -37,5 +37,5 @@
     ".next/dev/types/**/*.ts",
     "**/*.mts"
   ],
-  "exclude": ["node_modules", ".next", "design-reference", "tests/e2e", ".knip.ts"]
+  "exclude": ["node_modules", ".next", "design-reference"]
 }

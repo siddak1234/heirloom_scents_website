@@ -48,7 +48,7 @@ export function BookingScreen() {
             }}
           />
           <div className="relative px-6 pt-16 desk:px-14">
-            <Mark height={56} className="opacity-95" priority />
+            <Mark height={56} className="opacity-95" preload />
             <h1 className="mt-7 font-heading text-title-lg leading-[1.06] font-normal text-cream desk:text-display-md">
               {BOOKING_COPY.asideHeading[0]}
               <br />

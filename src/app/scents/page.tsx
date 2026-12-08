@@ -36,7 +36,7 @@ export default function ScentsPage() {
         />
         <div className="relative flex h-full w-full flex-col items-center justify-center px-6 py-20 text-center">
           <FadeUp delay={ENTRANCE[0]}>
-            <Mark height={64} className="opacity-95" priority />
+            <Mark height={64} className="opacity-95" preload />
           </FadeUp>
           <FadeUp delay={ENTRANCE[1]} className="mt-6.5">
             <Eyebrow tone="on-dark" className="tracking-widest">
@@ -63,7 +63,7 @@ export default function ScentsPage() {
       </DarkBand>
 
       {SCENTS.map((scent, i) => (
-        <ScentSlide key={scent.slug} scent={scent} priority={i === 0} />
+        <ScentSlide key={scent.slug} scent={scent} preload={i === 0} />
       ))}
 
       {/*

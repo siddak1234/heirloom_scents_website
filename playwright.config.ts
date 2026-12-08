@@ -37,8 +37,7 @@ export default defineConfig({
   reporter: process.env.CI ? [["github"], ["html", { open: "never" }]] : [["list"]],
   /*
    * All four projects share one Next server, so a render can occasionally take
-   * longer than the 5s default under parallel load. The app itself is fine —
-   * four concurrent bookings all return 201 — this just stops the suite from
+   * longer than the 5s default under parallel load; this stops the suite from
    * reporting contention as a failure.
    */
   expect: { timeout: 10_000 },

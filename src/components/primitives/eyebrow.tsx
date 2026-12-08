@@ -7,7 +7,6 @@ const eyebrowVariants = cva("uppercase", {
     size: {
       lg: "text-label-lg tracking-eyebrow",
       md: "text-label-md tracking-nav",
-      sm: "text-label-2xs tracking-widest",
     },
     tone: {
       /**
@@ -22,7 +21,6 @@ const eyebrowVariants = cva("uppercase", {
       accent: "text-accent-700",
       /** The bright accent, for night bands where it measures 5.9:1. */
       "on-dark": "text-accent",
-      cream: "text-cream/62",
       muted: "text-ink/65",
     },
   },

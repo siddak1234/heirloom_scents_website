@@ -338,7 +338,7 @@ test.describe("scent library", () => {
      */
     for (const percent of [20, 35, 50, 65, 80]) {
       await page.evaluate(
-        ([p, step]) => {
+        ({ p, step }) => {
           const pad = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0;
           const slide = document.querySelectorAll<HTMLElement>("[data-scent-slide]")[2];
           if (slide) {
@@ -346,7 +346,7 @@ test.describe("scent library", () => {
             window.scrollTo({ top: Math.round(edge + (step * p) / 100), behavior: "instant" });
           }
         },
-        [percent, pitch],
+        { p: percent, step: pitch },
       );
 
       await expect

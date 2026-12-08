@@ -7,6 +7,7 @@ import { fitsOneParcel, maxAddable } from "./lib/parcel";
 import { buyerIp, clearCartId, readCartId, writeCartId } from "./lib/session";
 import {
   addCartLines,
+  CATALOG_TAG,
   createCart,
   getCart,
   getCatalog,
@@ -37,9 +38,10 @@ import {
 
 /*
  * The cart's two Server Actions. Each is a public POST endpoint, so neither
- * trusts the form: the variant is checked against Shopify's live catalog, the
- * cart comes from the httpOnly cookie, and a line is found by its variant —
- * Shopify's line ids never reach the page.
+ * trusts the form: the variant is checked against the catalog (cached for up
+ * to five minutes; Shopify re-checks stock on every change), the cart comes
+ * from the httpOnly cookie, and a line is found by its variant — Shopify's
+ * line ids never reach the page.
  *
  * Every answer from Shopify that carries the cart re-sets the cookie, which
  * also re-renders /order in the same response — a change held back for stock
@@ -107,7 +109,7 @@ async function settle(
   // The catalog said available and Shopify says otherwise: it is stale, so
   // expire it and the page re-renders with "Sold out" at once.
   if (codes.includes("MERCHANDISE_OUT_OF_STOCK") || codes.includes("MERCHANDISE_NOT_APPLICABLE")) {
-    updateTag("shopify-products");
+    updateTag(CATALOG_TAG);
   }
   if (!payload.cart) {
     refresh();
@@ -177,7 +179,7 @@ async function addBottles(variantId: string, quantity: number): Promise<CartActi
     const cartId = await readCartId();
     const cart = cartId ? await getCart(cartId, ip) : null;
 
-    const room = maxAddable(cart ? cartVolumeMl(cart) : 0, item.volumeMl);
+    const room = maxAddable(cart ? cartVolumeMl(cart) : 0, item.bottleMl);
     if (quantity > room) return overLimit(room);
 
     const line = { merchandiseId: variantId, quantity };

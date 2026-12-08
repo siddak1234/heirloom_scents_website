@@ -21,9 +21,10 @@ const siteSchema = z.object({
  * Instagram and the booking form are the two contact routes that work. The
  * calendar invite comes from Calendly, so the site needs no mailbox of its own.
  *
- * `announcement.notice` names a year. It is the one string on the site that
- * goes stale on a calendar — it lives here so it can be changed in one place,
- * not hunted for in markup.
+ * `announcement.notice` and `copyrightYear` are the two values on the site
+ * tied to a calendar: the notice names the booking year, and every footer
+ * prints the © year. Both live here so each is changed in one place, not
+ * hunted for in markup.
  */
 export const SITE = siteSchema.parse({
   name: "Heirloom Scents",
