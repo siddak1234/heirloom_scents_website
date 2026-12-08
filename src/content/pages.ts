@@ -207,9 +207,10 @@ export const BOOKING_COPY = {
   timeGone: "That time was just taken. Please pick another.",
   widgetError: "We couldn’t open the booking window. Check your connection and try again.",
   /*
-   * Shown when the scheduler cannot be reached at all — no token configured,
-   * or Calendly refusing it. A calendar that cannot book is worse than an
-   * honest message with a route that works.
+   * Shown when no Calendly token is configured (the availability route answers
+   * 503). A token Calendly refuses answers 502 and shows loadError, with a
+   * retry. A calendar that cannot book is worse than an honest message with a
+   * route that works.
    */
   unconfigured:
     "Online booking is briefly unavailable. Message us and we’ll find a time for your consultation.",

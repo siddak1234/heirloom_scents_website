@@ -48,7 +48,8 @@ interface PlateProps {
   /** Slow scale-up of the photograph inside the mat, as on the experience steps. */
   readonly zoomOnHover?: boolean;
   readonly liftOnHover?: boolean;
-  readonly priority?: boolean;
+  /** Loads at once and is preloaded, for a picture in the first screen. */
+  readonly preload?: boolean;
   readonly sizes?: string | undefined;
 }
 
@@ -59,7 +60,7 @@ export function Plate({
   className,
   zoomOnHover = false,
   liftOnHover = false,
-  priority = false,
+  preload = false,
   sizes = "(max-width: 860px) 100vw, 50vw",
 }: PlateProps) {
   const asset = image(src);
@@ -70,7 +71,7 @@ export function Plate({
         alt={alt}
         width={asset.width}
         height={asset.height}
-        priority={priority}
+        preload={preload}
         sizes={sizes}
         className={cn(
           "h-full w-full object-cover",

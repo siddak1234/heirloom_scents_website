@@ -34,12 +34,11 @@
   --color-accent: #b68235;
   --color-divider: color-mix(in srgb, #201f1d 16%, transparent);
 
-  /* Three accent ramp steps, and only three. The bright accent measures 3.02:1
+  /* Two deep accent ramp steps, and only two. The bright accent measures 3.02:1
      on the light ground — fine for rules, icons and display type, short of the
      4.5:1 that label-size text needs. The classical readme prescribes the
      substitution: "for paragraph-size text in the accent use a deep ramp step
      (--color-accent-700 on this ground) rather than the accent itself." */
-  --color-accent-600: #a06f24;
   --color-accent-700: #7d5411;
   --color-accent-800: #5a3b0a;
 
@@ -96,14 +95,13 @@
   --text-label-xs: 9.5px;
   --text-label-2xs: 9px;
 
-  /* ── Tracking — the artboards' uppercase label rhythm, all eleven steps ── */
+  /* ── Tracking — the artboards' uppercase label rhythm, all ten steps ──── */
   --tracking-widest: 0.3em;
   --tracking-hero: 0.26em;
   --tracking-eyebrow: 0.24em;
   --tracking-nav: 0.22em;
   --tracking-button: 0.2em;
   --tracking-link: 0.18em;
-  --tracking-note: 0.16em;
   --tracking-meta: 0.14em;
   --tracking-tight-meta: 0.12em;
   --tracking-brand: 0.1em;

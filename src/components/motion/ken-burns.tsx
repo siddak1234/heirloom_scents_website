@@ -16,14 +16,14 @@ export function KenBurns({
   className,
   opacity,
   objectPosition,
-  priority = true,
+  preload = true,
   durationSeconds = 24,
 }: {
   readonly src: ImageKey;
   readonly className?: string | undefined;
   readonly opacity?: number | undefined;
   readonly objectPosition?: string | undefined;
-  readonly priority?: boolean;
+  readonly preload?: boolean;
   readonly durationSeconds?: number;
 }) {
   const asset = image(src);
@@ -33,7 +33,7 @@ export function KenBurns({
       alt=""
       aria-hidden="true"
       fill
-      priority={priority}
+      preload={preload}
       sizes="100vw"
       className={cn("object-cover", className)}
       style={{

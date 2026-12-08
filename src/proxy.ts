@@ -1,13 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
+import { CALENDLY_ASSETS_ORIGIN, CALENDLY_ORIGIN } from "@/features/booking/lib/calendly-widget";
 import { SHOPIFY_CDN_ORIGIN } from "@/features/order/lib/shopify-image";
 
-/**
- * Next 16 renamed `middleware` to `proxy`. It runs on the Node runtime only —
- * the edge runtime is not supported here — so anything added later (rate
- * limiting, for instance) must be Node-compatible.
- *
- * Sets the response security headers.
- */
 /*
  * React uses eval() in development for debugging features such as reconstructing
  * callstacks across environments. It never does so in production, so 'unsafe-eval'
@@ -29,23 +23,22 @@ const SCRIPT_SRC =
  * Not 'unsafe-eval' — widget.js contains no `eval(` or `new Function(`; the
  * scheduling app runs inside the iframe under Calendly's own policy, not ours.
  * Not connect-src either: availability is read server-side through our own
- * /api/availability, so the browser never calls Calendly's API.
+ * /api/availability, so the browser never calls Calendly's API. Both origins
+ * come from the booking code that uses them, so the policy can't drift from it.
  */
-const CALENDLY_ASSETS = "https://assets.calendly.com";
-const CALENDLY_FRAME = "https://calendly.com";
 
 const BASE_DIRECTIVES = [
   "default-src 'self'",
   // Next injects inline bootstrap scripts; 'unsafe-inline' is required for them.
-  `${SCRIPT_SRC} ${CALENDLY_ASSETS}`,
+  `${SCRIPT_SRC} ${CALENDLY_ASSETS_ORIGIN}`,
   // Tailwind and next/font emit inline style attributes.
-  `style-src 'self' 'unsafe-inline' ${CALENDLY_ASSETS}`,
+  `style-src 'self' 'unsafe-inline' ${CALENDLY_ASSETS_ORIGIN}`,
   /*
    * Shopify's CDN, for the photo /order shows of a scent the site has no
    * photograph of. Images only: Shopify's API is called from the server alone,
    * so connect-src stays 'self'.
    */
-  `img-src 'self' data: blob: ${CALENDLY_ASSETS} ${SHOPIFY_CDN_ORIGIN}`,
+  `img-src 'self' data: blob: ${CALENDLY_ASSETS_ORIGIN} ${SHOPIFY_CDN_ORIGIN}`,
   "font-src 'self' data:",
   "connect-src 'self'",
   "form-action 'self'",
@@ -54,7 +47,7 @@ const BASE_DIRECTIVES = [
    * default-src 'self' and Calendly's window is blocked. frame-ancestors below
    * is the opposite direction — who may embed us — and stays 'none'.
    */
-  `frame-src ${CALENDLY_FRAME}`,
+  `frame-src ${CALENDLY_ORIGIN}`,
   "frame-ancestors 'none'",
   "base-uri 'self'",
   "object-src 'none'",
@@ -67,6 +60,13 @@ function isSecure(request: NextRequest): boolean {
   return request.nextUrl.protocol === "https:";
 }
 
+/**
+ * Sets the response security headers.
+ *
+ * Next 16 renamed `middleware` to `proxy`. It runs on the Node runtime only —
+ * the edge runtime is not supported here — so anything added later (rate
+ * limiting, for instance) must be Node-compatible.
+ */
 export function proxy(request: NextRequest) {
   const secure = isSecure(request);
 

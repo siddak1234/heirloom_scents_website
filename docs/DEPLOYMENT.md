@@ -7,7 +7,7 @@ per request: `/api/availability`, which reads Calendly, and `/order` and
 
 ```bash
 npm install
-npm run verify   # typecheck → lint → format → unit → audits → build
+npm run verify   # typecheck → lint → format → unit → audits → build → bundle audit
 npm run dev
 ```
 

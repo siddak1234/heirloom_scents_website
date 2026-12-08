@@ -37,6 +37,7 @@ vi.mock("@/features/order/lib/shopify-api", async (original) => {
 });
 
 const { addToCart, changeCartLine } = await import("@/features/order/actions");
+const { CATALOG_TAG } = await import("@/features/order/lib/shopify-api");
 const { INITIAL_CART_ACTION } = await import("@/features/order/schema");
 
 const CART_ID = "gid://shopify/Cart/c1-abc123?key=deadbeef";
@@ -55,7 +56,7 @@ const catalog: Catalog = {
       variantId: SAFFRON,
       name: "Saffron Amber",
       sizeLabel: "50 mL",
-      volumeMl: 50,
+      bottleMl: 50,
       price: "$48.00",
       available: true,
       picture: "bottle-saffron-amber",
@@ -66,7 +67,7 @@ const catalog: Catalog = {
       variantId: CITRUS,
       name: "Citrus Rose",
       sizeLabel: "50 mL",
-      volumeMl: 50,
+      bottleMl: 50,
       price: "$44.00",
       available: true,
       picture: "bottle-citrus-rose",
@@ -77,7 +78,7 @@ const catalog: Catalog = {
       variantId: BERRY,
       name: "Berry Cloud",
       sizeLabel: "50 mL",
-      volumeMl: 50,
+      bottleMl: 50,
       price: "$44.00",
       available: false,
       picture: "bottle-berry-cloud",
@@ -263,7 +264,7 @@ describe("addToCart", () => {
     expect(state).toMatchObject({ status: "error", message: ORDER_COPY.messages.gone });
     expect(refresh).toHaveBeenCalled();
     // The catalog offered a bottle Shopify no longer sells: it is out of date.
-    expect(updateTag).toHaveBeenCalledWith("shopify-products");
+    expect(updateTag).toHaveBeenCalledWith(CATALOG_TAG);
   });
 
   it("says so when Shopify trimmed the quantity to its stock", async () => {
@@ -298,7 +299,7 @@ describe("addToCart", () => {
     });
     const state = await addToCart(INITIAL_CART_ACTION, form({ variantId: SAFFRON, quantity: "1" }));
     expect(state).toMatchObject({ status: "error", message: ORDER_COPY.messages.soldOut });
-    expect(updateTag).toHaveBeenCalledWith("shopify-products");
+    expect(updateTag).toHaveBeenCalledWith(CATALOG_TAG);
   });
 
   it("still adds when Shopify sells out a different bottle already in the cart, and names it", async () => {
@@ -321,7 +322,7 @@ describe("addToCart", () => {
       message:
         "Added Citrus Rose. Your cart has 1 bottle. Saffron Amber has sold out and is no longer in your cart.",
     });
-    expect(updateTag).toHaveBeenCalledWith("shopify-products");
+    expect(updateTag).toHaveBeenCalledWith(CATALOG_TAG);
   });
 
   it("words a trim of the bottle added, not a sell-out elsewhere listed first", async () => {

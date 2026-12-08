@@ -68,7 +68,7 @@ export const bookingFormSchema = z
 
 export type BookingFormValues = z.input<typeof bookingFormSchema>;
 
-const answerKey = z.string().regex(/^a\d{1,2}$/);
+const answerKeySchema = z.string().regex(/^a\d{1,2}$/);
 
 /** What `/api/availability` returns for one month. */
 export const availabilityResponseSchema = z.object({
@@ -82,9 +82,9 @@ export const availabilityResponseSchema = z.object({
    * which case the guest answers it in Calendly's window instead.
    */
   answerKeys: z.object({
-    phone: answerKey.nullable(),
-    occasion: answerKey.nullable(),
-    notes: answerKey.nullable(),
+    phone: answerKeySchema.nullable(),
+    occasion: answerKeySchema.nullable(),
+    notes: answerKeySchema.nullable(),
   }),
 });
 

@@ -83,7 +83,7 @@ export function SiteFooterFull() {
   );
 }
 
-/** About and Experience: copyright left, links right. */
+/** About, Experience and Order: copyright left, links right. */
 export function SiteFooterSplit({ links }: { readonly links: readonly NavItem[] }) {
   return (
     <footer className="mx-auto box-border flex max-w-content flex-col items-center justify-between gap-6 px-6 py-10 desk:flex-row desk:px-14">

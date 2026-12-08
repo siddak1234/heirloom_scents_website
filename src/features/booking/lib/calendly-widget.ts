@@ -14,8 +14,11 @@
 /** The popup iframe's origin, and the only origin whose messages are trusted. */
 export const CALENDLY_ORIGIN = "https://calendly.com";
 
-const WIDGET_JS = "https://assets.calendly.com/assets/external/widget.js";
-const WIDGET_CSS = "https://assets.calendly.com/assets/external/widget.css";
+/** Where the widget's script, stylesheet and close icon come from. */
+export const CALENDLY_ASSETS_ORIGIN = "https://assets.calendly.com";
+
+const WIDGET_JS = `${CALENDLY_ASSETS_ORIGIN}/assets/external/widget.js`;
+const WIDGET_CSS = `${CALENDLY_ASSETS_ORIGIN}/assets/external/widget.css`;
 
 export interface CalendlyPrefill {
   readonly name: string;

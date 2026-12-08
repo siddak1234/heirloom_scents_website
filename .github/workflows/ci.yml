@@ -20,7 +20,8 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
-      # typecheck → lint → format → unit → audit:tokens → audit:reuse → knip → build
+      # typecheck → lint → format → unit → audit:tokens → audit:reuse → audit:assets
+      # → knip → build → audit:bundle
       - run: npm run verify
 
   e2e:

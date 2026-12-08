@@ -13,7 +13,7 @@ export function ScrollCue({
       <span className="text-label-2xs tracking-widest text-cream/55 uppercase">{label}</span>
       <span
         aria-hidden="true"
-        className="block h-[42px] w-px animate-[hs-cue_2.6s_cubic-bezier(0.45,0,0.55,1)_infinite] bg-accent motion-reduce:animate-none"
+        className="block h-[42px] w-px animate-[hs-cue_2.6s_var(--ease-cue)_infinite] bg-accent motion-reduce:animate-none"
       />
     </div>
   );

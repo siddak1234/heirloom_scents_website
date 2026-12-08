@@ -7,7 +7,11 @@ for (const route of ROUTES) {
     const errors: string[] = [];
     page.on("pageerror", (e) => errors.push(e.message));
     page.on("console", (m) => {
-      if (m.type() === "error" && !m.text().includes("404")) errors.push(m.text());
+      if (m.type() === "error") errors.push(m.text());
+    });
+    // A missing image, poster or chunk, whether or not the browser logs it.
+    page.on("response", (r) => {
+      if (r.status() >= 400) errors.push(`${String(r.status())} ${r.url()}`);
     });
 
     const response = await page.goto(route, { waitUntil: "load" });
@@ -31,7 +35,7 @@ test("every internal link resolves", async ({ page, request }) => {
   const hrefs = await page.evaluate(() =>
     [...document.querySelectorAll("a[href^='/']")].map((a) => a.getAttribute("href") ?? ""),
   );
-  const unique = [...new Set(hrefs.map((h) => h.split("#")[0]).filter(Boolean))];
+  const unique = [...new Set(hrefs.map((h) => h.split("#")[0] ?? "").filter(Boolean))];
   for (const href of unique) {
     const res = await request.get(href);
     expect(res.status(), `${href} should resolve`).toBeLessThan(400);

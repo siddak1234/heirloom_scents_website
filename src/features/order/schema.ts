@@ -18,7 +18,8 @@ export interface CatalogItem {
   readonly variantId: string;
   readonly name: string;
   readonly sizeLabel: string;
-  readonly volumeMl: number;
+  /** One bottle's volume. */
+  readonly bottleMl: number;
   /** Already formatted, e.g. "$48.00". */
   readonly price: string;
   readonly available: boolean;
@@ -51,7 +52,8 @@ export interface CartView {
   readonly lines: readonly CartViewLine[];
   readonly totalQuantity: number;
   readonly subtotal: string;
-  readonly volumeMl: number;
+  /** Every bottle in the cart together, for the one-parcel limit. */
+  readonly totalMl: number;
 }
 
 /** Why /order/checkout sent the buyer back, carried in ?checkout=. */

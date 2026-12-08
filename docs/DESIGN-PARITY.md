@@ -189,8 +189,10 @@ from the first port: it changes only where a heading breaks inside the design's
 own `max-width`, and it earns its place at the widths the artboards never drew.
 
 `scripts/audit-tokens.mjs` fails the build if a raw hex or `rgba()` appears
-outside the token layer. The per-scent gradient bases are the one exemption —
-they are content, and live in `src/content/scents.ts`.
+outside the token layer (`globals.css`) and its JS mirror (`brand-constants.ts`).
+Two files are exempt: the per-scent gradient bases in `src/content/scents.ts`,
+which are content, and `src/app/global-error.tsx`, which must render without the
+stylesheet.
 
 ---
 

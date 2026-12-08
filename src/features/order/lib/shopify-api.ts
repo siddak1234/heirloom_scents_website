@@ -42,6 +42,9 @@ export class ShopifyError extends Error {}
 
 /** The catalog is shared by every visitor; the cart is per buyer and never cached. */
 const CATALOG_REVALIDATE_SECONDS = 300;
+
+/** The cached catalog's tag. An action that learns the catalog is stale expires it. */
+export const CATALOG_TAG = "shopify-products";
 const CATALOG_TIMEOUT_MS = 10_000;
 /** Cart calls sit behind a button press, so they give up sooner. */
 const CART_TIMEOUT_MS = 5_000;
@@ -212,7 +215,7 @@ export async function getCatalog(): Promise<Catalog> {
   return unstable_cache(
     fetchCatalog,
     ["order-catalog", CATALOG_SHAPE, STOREFRONT_API_VERSION, config.domain],
-    { revalidate: CATALOG_REVALIDATE_SECONDS, tags: ["shopify-products"] },
+    { revalidate: CATALOG_REVALIDATE_SECONDS, tags: [CATALOG_TAG] },
   )();
 }
 

@@ -31,7 +31,6 @@ const roundButtonVariants = cva(
         close: "border-cream/60 bg-night text-cream hover:border-accent hover:text-accent",
       },
       size: {
-        32: "size-8 text-body-xs",
         40: "size-10 text-body-lg",
         44: "size-11 text-subtitle-xs",
         46: "size-[46px] text-subtitle-xs",

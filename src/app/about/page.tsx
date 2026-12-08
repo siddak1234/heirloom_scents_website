@@ -21,7 +21,7 @@ export default function AboutPage() {
           alt="Finished Heirloom bottles"
           ratio="4/5"
           sizes="(max-width: 860px) 100vw, 45vw"
-          priority
+          preload
           liftOnHover
         />
         <div>

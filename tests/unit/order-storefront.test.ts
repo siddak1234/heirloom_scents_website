@@ -236,7 +236,7 @@ describe("the catalog", () => {
       variantId: "gid://shopify/ProductVariant/1",
       name: "Saffron Amber",
       sizeLabel: "50 mL",
-      volumeMl: 50,
+      bottleMl: 50,
       price: "$48.00",
       available: true,
       picture: "bottle-saffron-amber",
@@ -651,7 +651,7 @@ describe("the cart the page may see", () => {
     expect(view).toMatchObject({
       totalQuantity: 2,
       subtotal: "$96.00",
-      volumeMl: 100,
+      totalMl: 100,
       lines: [
         {
           variantId: "gid://shopify/ProductVariant/1",
@@ -675,7 +675,7 @@ describe("the cart the page may see", () => {
       ),
     ).toBe(150);
     expect(Number.isNaN(cartVolumeMl(cart([{ variant: 1, quantity: 1, size: "" }])))).toBe(true);
-    expect(toCartView(cart([{ variant: 1, quantity: 1, size: "" }]))?.volumeMl).toBe(MAX_ORDER_ML);
+    expect(toCartView(cart([{ variant: 1, quantity: 1, size: "" }]))?.totalMl).toBe(MAX_ORDER_ML);
   });
 
   it("finds a line by its variant, never by Shopify's line id", () => {
@@ -696,7 +696,7 @@ describe("the cart the page may see", () => {
     ]);
     const view = toCartView(c);
     expect(view?.lines.map((l) => l.name)).toEqual(["Citrus Rose"]);
-    expect(view).toMatchObject({ totalQuantity: 1, volumeMl: 50 });
+    expect(view).toMatchObject({ totalQuantity: 1, totalMl: 50 });
   });
 
   it("reads one bottle's volume from its size, so a line at 0 still has one", () => {

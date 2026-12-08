@@ -105,7 +105,7 @@ export function SiteHeader() {
         aria-label={`${SITE.name} — home`}
         className="flex items-center gap-3.5 text-ink no-underline desk:justify-self-center"
       >
-        <Mark height={34} priority />
+        <Mark height={34} preload />
         <span className="font-heading text-body-lg font-semibold tracking-brand whitespace-nowrap uppercase">
           {SITE.name}
         </span>

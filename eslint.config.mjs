@@ -42,12 +42,16 @@ export default defineConfig([
     },
   },
 
-  // Tests may be looser.
+  // Tests: the promise rules, so an assertion left un-awaited can't pass
+  // whatever happens.
   {
-    files: ["**/*.test.ts", "**/*.test.tsx", "tests/**/*.ts"],
+    files: ["tests/**/*.ts"],
+    languageOptions: {
+      parserOptions: { projectService: true, tsconfigRootDir: import.meta.dirname },
+    },
     rules: {
-      "@typescript-eslint/no-non-null-assertion": "off",
-      "@typescript-eslint/no-unsafe-assignment": "off",
+      "@typescript-eslint/no-floating-promises": "error",
+      "@typescript-eslint/await-thenable": "error",
     },
   },
 ]);

@@ -12,7 +12,7 @@ interface MarkProps {
   readonly className?: string | undefined;
   /** Omit for decorative use, which renders alt="" and hides it from assistive tech. */
   readonly alt?: string | undefined;
-  readonly priority?: boolean;
+  readonly preload?: boolean;
   /** About's story block crops the mark to a circle. Square by definition. */
   readonly circle?: boolean;
 }
@@ -25,7 +25,7 @@ interface MarkProps {
  * which is what next/image requires. Sizing happens on the wrapper, so a
  * responsive height cannot pin one dimension while leaving the other fixed.
  */
-export function Mark({ height, className, alt, priority = false, circle = false }: MarkProps) {
+export function Mark({ height, className, alt, preload = false, circle = false }: MarkProps) {
   const asset = image("hs-mark");
 
   if (circle) {
@@ -35,7 +35,7 @@ export function Mark({ height, className, alt, priority = false, circle = false 
         alt={alt ?? ""}
         width={height}
         height={height}
-        priority={priority}
+        preload={preload}
         className={cn("rounded-full object-cover shadow-sm", className)}
       />
     );
@@ -58,7 +58,7 @@ export function Mark({ height, className, alt, priority = false, circle = false 
            next/image reads that as "width modified, height not". */
         width={asset.width}
         height={asset.height}
-        priority={priority}
+        preload={preload}
         className="h-full w-auto"
       />
     </span>

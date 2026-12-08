@@ -5,7 +5,7 @@
  * renders nothing at all — it must therefore ship its own <html> and <body>,
  * and cannot rely on the app's fonts or stylesheet having loaded.
  */
-export default function GlobalError({ reset }: { readonly reset: () => void }) {
+export default function GlobalError({ retry }: { readonly retry: () => void }) {
   return (
     <html lang="en">
       <body
@@ -28,7 +28,7 @@ export default function GlobalError({ reset }: { readonly reset: () => void }) {
           <p style={{ color: "#5f5e5d", marginTop: "1rem" }}>Please try again in a moment.</p>
           <button
             type="button"
-            onClick={reset}
+            onClick={retry}
             style={{
               marginTop: "2rem",
               padding: "0.9rem 2rem",
