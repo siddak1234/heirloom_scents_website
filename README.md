@@ -62,7 +62,7 @@ See [Deployment](docs/DEPLOYMENT.md) and [Shopify setup](docs/SHOPIFY.md).
 
 - [Architecture](docs/ARCHITECTURE.md) — layers, tokens, how booking reaches Calendly
 - [Deployment](docs/DEPLOYMENT.md) — Vercel setup and every environment variable
-- [Shopify setup](docs/SHOPIFY.md) — the owner's checklist: Shopify, the two Vercel values, DNS, going live; printable as [docs/SHOPIFY.pdf](docs/SHOPIFY.pdf)
+- [Shopify setup](docs/SHOPIFY.md) — the owner's checklist, in two sections: Shopify and Vercel; printable as [docs/SHOPIFY.pdf](docs/SHOPIFY.pdf)
 - [Design parity](docs/DESIGN-PARITY.md) — every intentional deviation, with reasons
 - [Assets](docs/ASSETS.md) — which imagery is real and how to replace the rest
 - [Revamp plan](docs/REVAMP-PLAN.md) — the contract this redesign was ported to

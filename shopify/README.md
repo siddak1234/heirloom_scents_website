@@ -1,7 +1,7 @@
 # Files to upload to Shopify
 
 Nothing here is used by the website itself. These are uploaded to the Shopify
-admin during setup — see `docs/SHOPIFY.md`, step A20.
+admin during setup — see `docs/SHOPIFY.md`, step A5.
 
 ## hydrogen-redirect-theme.zip
 
@@ -20,9 +20,9 @@ the website doesn't apply it, so buyers type codes at checkout.)
   ZIP. This ZIP holds the theme's `assets`, `config`, `layout`, `sections`,
   `snippets` and `templates` folders at its top level, byte-for-byte as
   published, and nothing else.
-- **Install:** Online Store → Themes → Add theme → Upload zip file →
-  Customize → Theme settings → Storefront → **Hostname** =
-  `heirloomscents.com` (no `https://`) → Publish.
+- **Install:** Online Store → Import theme → Upload zip file → Customize →
+  Theme settings → Storefront → **Hostname** = `heirloomscents.com` (no
+  `https://`) → Publish.
 - **Custom redirects:** leave empty. Its rules rewrite path prefixes, so a
   rule for `/products` would send `/products/x` to a page that doesn't exist.
   The website itself sends `/products/…`, `/collections/…` and `/cart` to
