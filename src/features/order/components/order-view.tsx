@@ -55,12 +55,14 @@ export function OrderView({
   readonly cartError: boolean;
   readonly notice: CheckoutNotice | null;
 }) {
-  const fallback = catalog.items.find((i) => i.available) ?? catalog.items[0];
-  const [chosenId, setChosenId] = useState(fallback?.variantId ?? "");
-  const chosen = catalog.items.find((i) => i.variantId === chosenId) ?? fallback;
-
   const [added, addAction] = useActionState(addToCart, INITIAL_CART_ACTION);
   const [changed, changeAction] = useActionState(changeCartLine, INITIAL_CART_ACTION);
+
+  const fallback = catalog.items.find((i) => i.available) ?? catalog.items[0];
+  // Without JavaScript an add answers with a whole new page: keep its bottle
+  // chosen there. With JavaScript this is read once, before any add.
+  const [chosenId, setChosenId] = useState(added.variantId ?? fallback?.variantId ?? "");
+  const chosen = catalog.items.find((i) => i.variantId === chosenId) ?? fallback;
 
   // Open after every successful add, until the buyer closes it again. Without
   // JavaScript the "Added …" message and the Cart link (#cart) do this job.

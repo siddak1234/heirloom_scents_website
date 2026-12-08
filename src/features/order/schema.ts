@@ -65,6 +65,11 @@ export interface CartActionState {
   readonly message: string;
   /** Changes on every result, so a repeated message is still announced and acted on. */
   readonly at: number;
+  /**
+   * The bottle an add was for. Without JavaScript every answer is a fresh
+   * page, and this keeps that bottle chosen on it.
+   */
+  readonly variantId?: string | undefined;
 }
 
 export const INITIAL_CART_ACTION: CartActionState = { status: "idle", message: "", at: 0 };

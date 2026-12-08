@@ -158,7 +158,10 @@ export async function addToCart(
   });
   if (!parsed.success) return result("error", ORDER_COPY.messages.invalid);
   const { variantId, quantity } = parsed.data;
+  return { ...(await addBottles(variantId, quantity)), variantId };
+}
 
+async function addBottles(variantId: string, quantity: number): Promise<CartActionState> {
   try {
     const item = (await getCatalog()).items.find((i) => i.variantId === variantId);
     if (!item) {

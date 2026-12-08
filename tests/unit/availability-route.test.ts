@@ -98,6 +98,24 @@ describe("GET /api/availability", () => {
     }
   });
 
+  it("sends the token to Calendly alone, whatever CALENDLY_API_BASE says", async () => {
+    vi.stubEnv("CALENDLY_TOKEN", "pat-123");
+    for (const [base, vercel] of [
+      ["https://attacker.example", ""],
+      ["http://127.0.0.1:3101", "1"],
+    ] as const) {
+      vi.stubEnv("CALENDLY_API_BASE", base);
+      vi.stubEnv("VERCEL", vercel);
+      const fetchSpy = calendly();
+      vi.stubGlobal("fetch", fetchSpy);
+      await GET(request(nextMonthKey()));
+      expect(fetchSpy).toHaveBeenCalled();
+      for (const [input] of fetchSpy.mock.calls) {
+        expect(new URL(String(input)).origin, base).toBe(API);
+      }
+    }
+  });
+
   it("returns the times, the duration and the pre-fill map, cached at the edge", async () => {
     vi.stubEnv("CALENDLY_TOKEN", "pat-123");
     const month = nextMonthKey();

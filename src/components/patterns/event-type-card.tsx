@@ -17,7 +17,7 @@ export function EventTypeCard({ event }: { readonly event: EventType }) {
         />
         <div className="flex items-baseline justify-between gap-4 border-t border-divider pt-4.5">
           <h2 className="font-heading text-heading-lg font-normal">{event.name}</h2>
-          <ArrowLink href="/booking" size="sm" className="border-b-0 pb-0">
+          <ArrowLink href="/booking" size="sm" className="shrink-0 border-b-0 pb-0">
             {EVENTS_COPY.typeCardLink}
           </ArrowLink>
         </div>

@@ -1,4 +1,5 @@
 import "server-only";
+import { standInBase } from "@/lib/stand-in";
 import { STOREFRONT_API_VERSION } from "./storefront-queries";
 
 /*
@@ -36,7 +37,6 @@ const STORE_DOMAIN = /^[a-z0-9][a-z0-9-]*\.myshopify\.com$/;
 const LOOKS_LIKE_A_HOST = /^[a-z0-9.-]+\.[a-z]{2,}$/;
 /** A token is one unbroken run of printable characters; a paste with a line break is not. */
 const TOKEN_SHAPE = /^[\x21-\x7e]+$/;
-const LOOPBACK_BASE = /^http:\/\/(127\.0\.0\.1|localhost):\d+$/;
 
 /** Accepts the domain as pasted from Shopify, with or without https:// and a trailing slash. */
 function normaliseDomain(raw: string): string {
@@ -45,12 +45,6 @@ function normaliseDomain(raw: string): string {
     .toLowerCase()
     .replace(/^https?:\/\//, "")
     .replace(/\/+$/, "");
-}
-
-function standInBase(): string | null {
-  const base = process.env.SHOPIFY_STOREFRONT_API_BASE?.trim().replace(/\/+$/, "");
-  if (!base) return null;
-  return LOOPBACK_BASE.test(base) && !process.env.VERCEL ? base : null;
 }
 
 export interface ShopConfigProblem {
@@ -96,7 +90,7 @@ export function readShopConfig(): ShopConfig | null {
   if (shopConfigProblem() !== null) return null;
   const domain = normaliseDomain(process.env.SHOPIFY_STORE_DOMAIN ?? "");
   const token = process.env.SHOPIFY_STOREFRONT_PRIVATE_TOKEN?.trim() ?? "";
-  const base = standInBase();
+  const base = standInBase(process.env.SHOPIFY_STOREFRONT_API_BASE);
   return {
     domain,
     token,

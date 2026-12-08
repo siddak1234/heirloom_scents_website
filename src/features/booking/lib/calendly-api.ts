@@ -1,5 +1,6 @@
 import "server-only";
 import type { z } from "zod";
+import { standInBase } from "@/lib/stand-in";
 import type { Availability } from "../schema";
 import {
   answerKeysFor,
@@ -32,7 +33,7 @@ export class CalendlyNotConfiguredError extends Error {}
 
 interface Config {
   readonly token: string;
-  /** Overridable so the end-to-end suite can point at a local stand-in. */
+  /** Calendly's API, or the end-to-end suite's local stand-in (src/lib/stand-in.ts). */
   readonly base: string;
   readonly eventSlug: string | undefined;
 }
@@ -42,7 +43,7 @@ function readConfig(): Config | null {
   if (!token) return null;
   return {
     token,
-    base: (process.env.CALENDLY_API_BASE ?? CALENDLY_API).replace(/\/$/, ""),
+    base: standInBase(process.env.CALENDLY_API_BASE) ?? CALENDLY_API,
     eventSlug: process.env.CALENDLY_EVENT_SLUG?.trim() || undefined,
   };
 }

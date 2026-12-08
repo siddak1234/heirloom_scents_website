@@ -113,4 +113,7 @@ export const NEWSLETTER_COPY = {
   blurb: "Event news, new house scents and booking windows, once a month.",
   label: "Your email",
   cta: "Subscribe",
+  invalid: "Enter a valid email address.",
+  /** There is no list behind the form yet, and no mailbox: Instagram is the way in. */
+  notOpen: "The list isn’t open yet — message us on Instagram and we’ll add you by hand.",
 } as const;
