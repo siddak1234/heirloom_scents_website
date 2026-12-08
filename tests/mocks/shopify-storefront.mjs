@@ -34,8 +34,8 @@
  *
  * Photos, as Shopify's CDN addresses them (order.spec.ts serves them). As on
  * Shopify, a variant with no photo of its own answers with its product's main
- * one: the first product's is Saffron Amber's, so Cedar Smoke shares it, and
- * Winter Ember's is its own.
+ * one: the first product's is Saffron Amber's, so Cedar Smoke shows it too
+ * and the site must pass it over; Winter Ember's product holds only it.
  *
  * Two deliberate faults, keyed so parallel tests can't trigger them by accident:
  *   adding exactly 7 Golden Vanilla   → HTTP 503
@@ -248,6 +248,7 @@ const operations = {
       pageInfo: { hasNextPage: false },
       nodes: PRODUCTS.map((product) => ({
         title: product.title,
+        featuredImage: product.image ? { url: product.image.url } : null,
         variants: {
           pageInfo: { hasNextPage: false },
           nodes: product.variants.map((v) => ({

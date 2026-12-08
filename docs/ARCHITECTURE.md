@@ -182,9 +182,11 @@ The bottle beside the scents is the site's own photograph for a scent on
 `/scents`. A scent Shopify sells that `/scents` doesn't name shows its photo
 from Shopify, matted and cropped to the bottle photographs' shape, and loaded
 by the browser straight from `cdn.shopify.com` — the one Shopify origin the
-Content-Security-Policy admits, for images only. A photo that another scent
-shows too is passed over for the generic picture: Shopify gives a variant with
-no photo of its own the product's main one.
+Content-Security-Policy admits, for images only. Only a photo plainly that
+scent's alone is taken, otherwise it gets the generic picture: Shopify fills a
+variant without a photo in with its product's main one, so in a product
+holding several scents the main photo is passed over, and so is any photo
+another scent shows too.
 
 | File                         | Runs on | Does                                                                                                  |
 | ---------------------------- | ------- | ----------------------------------------------------------------------------------------------------- |

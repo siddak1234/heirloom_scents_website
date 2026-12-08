@@ -49,6 +49,7 @@ const productsBody = {
       nodes: [
         {
           title: "Eau de Parfum",
+          featuredImage: null,
           variants: {
             pageInfo: { hasNextPage: false },
             nodes: [
@@ -196,8 +197,9 @@ describe("the cached catalog", () => {
 
   it("names a scent not on /scents, and says when it has no photo of its own", async () => {
     const info = vi.spyOn(console, "info").mockImplementation(() => undefined);
-    const newScent = (id: number, title: string, image: unknown) => ({
+    const newScent = (id: number, title: string, image: { url: string } | null) => ({
       title,
+      featuredImage: image ? { url: image.url } : null,
       variants: {
         pageInfo: { hasNextPage: false },
         nodes: [
@@ -231,7 +233,7 @@ describe("the cached catalog", () => {
       "[order] Not on /scents, so listed last, with a photo from Shopify: Winter Ember",
     );
     expect(console.warn).toHaveBeenCalledWith(
-      "[order] Shown with the generic picture — not on /scents, and no photo of its own in Shopify: Cedar Smoke (no photo in Shopify)",
+      "[order] Shown with the generic picture — not on /scents, and no usable photo of its own in Shopify: Cedar Smoke (no photo in Shopify)",
     );
   });
 });

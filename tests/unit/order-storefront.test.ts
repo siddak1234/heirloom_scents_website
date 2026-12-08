@@ -72,8 +72,17 @@ function variant(
   };
 }
 
+/**
+ * Products as the Storefront API answers. As on Shopify, a variant with no
+ * photo of its own answers with its product's main one.
+ */
 function products(
-  nodes: { title: string; variants: ReturnType<typeof variant>[]; more?: boolean }[],
+  nodes: {
+    title: string;
+    variants: ReturnType<typeof variant>[];
+    more?: boolean;
+    main?: Image;
+  }[],
   more = false,
 ): ProductsData {
   return {
@@ -81,7 +90,11 @@ function products(
       pageInfo: { hasNextPage: more },
       nodes: nodes.map((p) => ({
         title: p.title,
-        variants: { pageInfo: { hasNextPage: p.more ?? false }, nodes: p.variants },
+        featuredImage: p.main ? { url: p.main.url } : null,
+        variants: {
+          pageInfo: { hasNextPage: p.more ?? false },
+          nodes: p.variants.map((v) => ({ ...v, image: v.image ?? p.main ?? null })),
+        },
       })),
     },
   };
@@ -343,10 +356,9 @@ describe("photos from Shopify", () => {
   const ember = photo("winter-ember.jpg", { width: 1008, height: 889 });
 
   it("shows a scent the site has no photograph of with its own photo from Shopify", () => {
+    // A product per scent: its main photo is the scent's, given to every variant.
     const { catalog, shopifyPhotos, genericPicture } = toCatalog(
-      products([
-        { title: "Winter Ember", variants: [variant(9, [size("30 mL")], { image: ember })] },
-      ]),
+      products([{ title: "Winter Ember", main: ember, variants: [variant(9, [size("30 mL")])] }]),
     );
     expect(catalog.items[0]).toMatchObject({
       name: "Winter Ember",
@@ -389,49 +401,157 @@ describe("photos from Shopify", () => {
     expect(shopifyPhotos).toEqual([]);
   });
 
-  it("passes over a photo another scent shows too, as when Shopify fills in the product's main photo", () => {
-    // One product holding several scents. Only Saffron Amber was given a photo,
-    // which is also the product's main one — so Shopify shows it for Cedar Smoke too.
-    const main = photo("saffron.jpg");
+  const MAIN_PHOTO =
+    "its photo is its product's main one, which Shopify shows for any variant without its own";
+
+  it("passes over the main photo of a product holding several scents, which no scent may own", () => {
+    // Every other scent has a photo of its own, so only Cedar Smoke shows the
+    // main photo — a group shot Shopify fills in because it was given none.
     const { catalog, shopifyPhotos, genericPicture } = toCatalog(
       products([
         {
           title: "Eau de Parfum",
+          main: photo("group.jpg"),
           variants: [
-            variant(1, [scent("Saffron Amber"), size("50 mL")], { image: main }),
-            variant(2, [scent("Cedar Smoke"), size("50 mL")], { image: main }),
+            variant(1, [scent("Saffron Amber"), size("50 mL")], { image: photo("saffron.jpg") }),
+            variant(2, [scent("Golden Vanilla"), size("50 mL")], { image: photo("vanilla.jpg") }),
+            variant(3, [scent("Cedar Smoke"), size("50 mL")]),
           ],
         },
       ]),
     );
-    expect(catalog.items[1]).toMatchObject({
+    expect(catalog.items[2]).toMatchObject({
       name: "Cedar Smoke",
       picture: FALLBACK_PICTURE,
       photo: null,
       pictureAlt: ORDER_COPY.genericPictureAlt,
     });
     expect(shopifyPhotos).toEqual([]);
-    expect(genericPicture).toEqual([
-      "Cedar Smoke (shares its photo in Shopify with Saffron Amber)",
-    ]);
+    expect(genericPicture).toEqual([`Cedar Smoke (${MAIN_PHOTO})`]);
 
-    // Two new scents sharing one photo: it is neither's.
-    const shared = toCatalog(
+    // Its own photo, given to it, but also the product's main one: Shopify
+    // shows it for every variant without a photo, so it still can't be told apart.
+    const ownButMain = photo("cedar-smoke.jpg");
+    const report = toCatalog(
       products([
         {
           title: "Eau de Parfum",
+          main: ownButMain,
           variants: [
-            variant(1, [scent("Cedar Smoke"), size("50 mL")], { image: main }),
-            variant(2, [scent("Winter Ember"), size("50 mL")], { image: main }),
+            variant(1, [scent("Saffron Amber"), size("50 mL")]),
+            variant(3, [scent("Cedar Smoke"), size("50 mL")], { image: ownButMain }),
           ],
         },
       ]),
     );
-    expect(shared.catalog.items.map((i) => i.photo)).toEqual([null, null]);
-    expect(shared.genericPicture).toEqual([
+    expect(report.catalog.items[1]?.photo).toBeNull();
+    expect(report.genericPicture).toEqual([`Cedar Smoke (${MAIN_PHOTO})`]);
+  });
+
+  it("passes over a photo another scent shows too", () => {
+    // Two products, one per scent, made with the same file.
+    const same = photo("bottle.jpg");
+    const twoProducts = toCatalog(
+      products([
+        { title: "Cedar Smoke", main: same, variants: [variant(1, [size("50 mL")])] },
+        { title: "Winter Ember", main: same, variants: [variant(2, [size("30 mL")])] },
+      ]),
+    );
+    expect(twoProducts.catalog.items.map((i) => i.photo)).toEqual([null, null]);
+    expect(twoProducts.genericPicture).toEqual([
       "Cedar Smoke (shares its photo in Shopify with Winter Ember)",
       "Winter Ember (shares its photo in Shopify with Cedar Smoke)",
     ]);
+
+    // One product, two scents given the same photo.
+    const oneProduct = toCatalog(
+      products([
+        {
+          title: "Eau de Parfum",
+          main: photo("group.jpg"),
+          variants: [
+            variant(1, [scent("Cedar Smoke"), size("50 mL")], { image: same }),
+            variant(2, [scent("Winter Ember"), size("50 mL")], { image: same }),
+          ],
+        },
+      ]),
+    );
+    expect(oneProduct.catalog.items.map((i) => i.photo)).toEqual([null, null]);
+    expect(oneProduct.genericPicture).toEqual([
+      "Cedar Smoke (shares its photo in Shopify with Winter Ember)",
+      "Winter Ember (shares its photo in Shopify with Cedar Smoke)",
+    ]);
+  });
+
+  it("knows one scent under a Scent option whatever its other options, case or spacing", () => {
+    const own = photo("winter-ember.jpg");
+    const { catalog, shopifyPhotos, genericPicture } = toCatalog(
+      products([
+        {
+          title: "Eau de Parfum",
+          main: photo("group.jpg"),
+          variants: [
+            variant(
+              1,
+              [scent("Winter Ember"), size("50 mL"), { name: "Strength", value: "Extrait" }],
+              {
+                image: own,
+              },
+            ),
+            variant(
+              2,
+              [scent("winter  ember"), size("50 mL"), { name: "Strength", value: "EDP" }],
+              {
+                image: own,
+              },
+            ),
+            variant(3, [scent("Saffron Amber"), size("50 mL"), { name: "Strength", value: "EDP" }]),
+          ],
+        },
+      ]),
+    );
+    expect(catalog.items.slice(1).map((i) => [i.name, i.photo?.url])).toEqual([
+      ["Winter Ember — Extrait", own.url],
+      ["winter  ember — EDP", own.url],
+    ]);
+    expect(shopifyPhotos).toEqual(["Winter Ember — Extrait", "winter  ember — EDP"]);
+    expect(genericPicture).toEqual([]);
+  });
+
+  it("counts other options as possibly the scent when there is no Scent option", () => {
+    // Scents under an option named something else: the product's photo can't be both's.
+    const misnamed = toCatalog(
+      products([
+        {
+          title: "Eau de Parfum",
+          main: photo("cedar-smoke.jpg"),
+          variants: [
+            variant(1, [{ name: "Fragrance", value: "Cedar Smoke" }, size("50 mL")]),
+            variant(2, [{ name: "Fragrance", value: "Winter Ember" }, size("50 mL")]),
+          ],
+        },
+      ]),
+    );
+    expect(misnamed.catalog.items.map((i) => i.photo)).toEqual([null, null]);
+    expect(misnamed.genericPicture).toEqual([
+      `Eau de Parfum — Cedar Smoke (${MAIN_PHOTO})`,
+      `Eau de Parfum — Winter Ember (${MAIN_PHOTO})`,
+    ]);
+    // A product per scent with a third option reads the same way, so its main
+    // photo is passed over too: the site can't tell the two apart.
+    const strengths = toCatalog(
+      products([
+        {
+          title: "Winter Ember",
+          main: ember,
+          variants: [
+            variant(1, [size("30 mL"), { name: "Strength", value: "Extrait" }]),
+            variant(2, [size("30 mL"), { name: "Strength", value: "EDP" }]),
+          ],
+        },
+      ]),
+    );
+    expect(strengths.catalog.items.map((i) => i.photo)).toEqual([null, null]);
   });
 
   it("shares a photo between the sizes of one scent, and between variants the page leaves off", () => {
@@ -462,6 +582,9 @@ describe("photos from Shopify", () => {
       { ...ember, url: "https://example.com/winter-ember.jpg" },
       { ...ember, url: "https://cdn.shopify.com.example.com/winter-ember.jpg" },
       { ...ember, url: "https://cdn.shopify.com:8443/winter-ember.jpg" },
+      { ...ember, url: "blob:https://cdn.shopify.com/0b1a2c3d-4e5f-6789-abcd-ef0123456789" },
+      { ...ember, url: ember.url.replace("https://", "https://user:secret@") },
+      { ...ember, url: ember.url.replace("https://", "https://user@") },
       { ...ember, url: "not a url" },
       { ...ember, width: null },
       { ...ember, height: 0 },
@@ -474,8 +597,12 @@ describe("photos from Shopify", () => {
         `Winter Ember (its photo isn't on Shopify's CDN (${SHOPIFY_CDN_ORIGIN}))`,
       ]);
     }
-    // The address as Shopify gave it, version and all.
+    // The address as Shopify gave it, version and all; a host in capitals is the same host.
     expect(tried(ember).catalog.items[0]?.photo?.url).toBe(ember.url);
+    expect(
+      tried({ ...ember, url: ember.url.replace("cdn.shopify.com", "CDN.Shopify.com") }).catalog
+        .items[0]?.photo?.url,
+    ).toBe(ember.url);
   });
 
   it("sizes a photo through Shopify's CDN, keeping its version", () => {

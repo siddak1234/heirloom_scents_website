@@ -178,7 +178,7 @@ async function fetchCatalog(): Promise<Catalog> {
     }
     if (report.genericPicture.length) {
       console.warn(
-        `[order] Shown with the generic picture — not on /scents, and no photo of its own in Shopify: ${report.genericPicture.join("; ")}`,
+        `[order] Shown with the generic picture — not on /scents, and no usable photo of its own in Shopify: ${report.genericPicture.join("; ")}`,
       );
     }
     if (report.truncated) {

@@ -191,4 +191,6 @@ browser follows ─────────────────────�
   (`next.config.ts`).
 
 Failures log one line each, prefixed `[order]`, without the token or any cart
-id. `docs/SHOPIFY.md` has the table of what each one means.
+id. One info line names any scent shown with a photo from Shopify because
+`/scents` doesn't list it. `docs/SHOPIFY.md` has the table of what each one
+means.
