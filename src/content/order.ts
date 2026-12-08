@@ -1,4 +1,5 @@
 import { z } from "zod";
+import type { ImageKey } from "./media-manifest";
 
 /*
  * /order — the wording and the one shipping rule the page enforces.
@@ -21,6 +22,13 @@ const orderRulesSchema = z.object({
 });
 
 export const ORDER_RULES = orderRulesSchema.parse({ maxParcelFlOz: 16 });
+
+/**
+ * The picture /order shows when it has no photograph of the scent — none on
+ * the site, and no usable photo of its own in Shopify — and while it can't
+ * take orders.
+ */
+export const GENERIC_PICTURE: ImageKey = "brand-bottles";
 
 export const ORDER_COPY = {
   metaTitle: "Order",
@@ -51,7 +59,7 @@ export const ORDER_COPY = {
   subtotal: "Subtotal",
   subtotalNote: "Shipping and tax are added at checkout.",
   checkout: "Checkout",
-  /** Alt text for scents Shopify lists that the site has no bottle photograph for. */
+  /** Alt text for GENERIC_PICTURE. */
   genericPictureAlt: "Heirloom Scents bottles",
   opening: {
     heading: "Opening soon.",

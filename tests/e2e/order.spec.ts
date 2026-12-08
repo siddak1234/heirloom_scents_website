@@ -5,11 +5,22 @@ import { CLOSED_SHOP, SHOPIFY_MOCK } from "../../playwright.config";
 /**
  * The order page against tests/mocks/shopify-storefront.mjs, at all four
  * viewports. The stand-in sells the eight scents at 50 mL (Velvet Coffee has
- * two left, Berry Cloud is sold out), "Winter Ember" at 30 mL, which the site
- * has no photo for, and a "Gift Card" with no size, which must not be offered.
+ * two left, Berry Cloud is sold out); two the site has no photo of — "Winter
+ * Ember" at 30 mL, with a photo of its own in Shopify, and "Cedar Smoke" at
+ * 50 mL, whose only photo in Shopify is Saffron Amber's; and a "Gift Card"
+ * with no size, which must not be offered.
  *
  * Every test has its own browser context, so its own cart.
  */
+
+/** What every photo on Shopify's CDN is served as, so no test reaches the internet. */
+const SHOPIFY_PHOTO = "public/images/photos/photo-bottle-hand.png";
+
+test.beforeEach(async ({ page }) => {
+  await page.route("https://cdn.shopify.com/**", (route) =>
+    route.fulfill({ path: SHOPIFY_PHOTO, contentType: "image/png" }),
+  );
+});
 
 const cart = (page: Page) => page.getByRole("dialog", { name: /Your cart/ });
 /**
@@ -72,9 +83,10 @@ test.describe("the catalog", () => {
     await page.goto("/order");
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("Order a bottle.");
     const choices = page.getByRole("radio");
-    await expect(choices).toHaveCount(9);
+    await expect(choices).toHaveCount(10);
     await expect(scentChoice(page, "Saffron Amber")).toContainText("$48.00");
     await expect(scentChoice(page, "Winter Ember")).toContainText("30 mL");
+    await expect(scentChoice(page, "Cedar Smoke")).toContainText("$44.00");
     await expect(page.getByRole("radio", { name: /Berry Cloud/ })).toBeDisabled();
     await expect(scentChoice(page, "Berry Cloud")).toContainText("Sold out");
     // No readable size, so the 16 fl oz limit couldn't be checked: not offered.
@@ -84,15 +96,58 @@ test.describe("the catalog", () => {
     await expect(page.locator("figure img")).toHaveAttribute("alt", "Saffron Amber bottle");
   });
 
-  test("choosing a scent shows its bottle; one the site has no photo of gets the generic picture", async ({
+  test("choosing a scent shows its bottle; one whose only Shopify photo is its product's main one gets the generic picture", async ({
     page,
   }) => {
     await page.goto("/order");
     await scentChoice(page, "Midnight Vanilla").click();
     await expect(page.locator("figure img")).toHaveAttribute("alt", "Midnight Vanilla bottle");
     await expect(page.locator("figcaption")).toHaveText("Midnight Vanilla · 50 mL");
-    await scentChoice(page, "Winter Ember").click();
+    // Cedar Smoke's only photo in Shopify is the product's main one, Saffron Amber's.
+    await scentChoice(page, "Cedar Smoke").click();
     await expect(page.locator("figure img")).toHaveAttribute("alt", "Heirloom Scents bottles");
+    await expect(page.locator("figure img")).toHaveAttribute("src", /brand-bottles/);
+  });
+
+  test("a scent the site has no photo of shows its own from Shopify, framed like the bottles", async ({
+    page,
+  }) => {
+    const fromShopify: string[] = [];
+    page.on("request", (request) => {
+      if (request.url().startsWith("https://cdn.shopify.com/")) fromShopify.push(request.url());
+    });
+    await page.goto("/order");
+    const picture = page.locator("figure img");
+    const frame = page.locator("figure > div").first();
+    // Saffron Amber has a photo in Shopify too, but the site's own is shown.
+    await expect(picture).toHaveAttribute("alt", "Saffron Amber bottle");
+    await expect(picture).toHaveAttribute("src", /bottle-saffron-amber/);
+    const bottle = await frame.boundingBox();
+
+    await scentChoice(page, "Winter Ember").click();
+    await expect(page.locator("figcaption")).toHaveText("Winter Ember · 30 mL");
+    await expect(picture).toHaveAttribute("alt", "Winter Ember bottle");
+    // Straight from Shopify's CDN, sized by it, its version kept.
+    await expect(picture).toHaveAttribute(
+      "src",
+      /^https:\/\/cdn\.shopify\.com\/s\/files\/1\/0000\/0001\/files\/winter-ember\.png\?v=1765152000&width=\d+$/,
+    );
+    // Loaded: the Content-Security-Policy admits Shopify's CDN.
+    await expect
+      .poll(() => picture.evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth))
+      .toBeGreaterThan(0);
+    // The same mat at the bottles' shape, the photo cropped to fill it.
+    await expect(picture).toHaveCSS("object-fit", "cover");
+    const ember = await frame.boundingBox();
+    expect(bottle).not.toBeNull();
+    expect(ember).not.toBeNull();
+    if (bottle && ember) {
+      expect(ember.width / ember.height).toBeCloseTo(bottle.width / bottle.height, 2);
+      expect(ember.width).toBeCloseTo(bottle.width, 0);
+    }
+    expect(fromShopify.length).toBeGreaterThan(0);
+    for (const url of fromShopify)
+      expect(url).toMatch(/winter-ember\.png\?v=1765152000&width=\d+$/);
   });
 });
 
@@ -386,7 +441,7 @@ test.describe("the cart", () => {
     await expect(status(page)).toHaveText("We couldn’t update your cart. Please try again.");
     await add(page, "Golden Vanilla", 6);
     await expect(status(page)).toHaveText("We couldn’t update your cart. Please try again.");
-    await expect(page.getByRole("radio")).toHaveCount(9);
+    await expect(page.getByRole("radio")).toHaveCount(10);
     await expect(cartLink(page)).toHaveText("Cart (0)");
   });
 

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { existsSync } from "node:fs";
-import { SCENTS, SCENT_NAMES, slideGradient } from "@/content/scents";
+import { BOTTLE_PHOTO_RATIO, SCENTS, SCENT_NAMES, slideGradient } from "@/content/scents";
 import { HERO_SLIDES, HOME_COPY, TESTIMONIALS, VALUE_PROPS } from "@/content/home";
 import { EVENT_TYPES, EXPERIENCE_STEPS, INCLUDED, REELS } from "@/content/pages";
 import { SITE } from "@/content/site";
@@ -19,6 +19,18 @@ describe("scent library", () => {
 
   it("uses unique slugs", () => {
     expect(new Set(SCENTS.map((s) => s.slug)).size).toBe(SCENTS.length);
+  });
+
+  /*
+   * /order crops a new scent's photo from Shopify to this shape, so it matches
+   * the bottles beside it. A photograph of another shape would break that.
+   */
+  it("gives every scent a bottle photograph of one shape, the frame for photos from Shopify", () => {
+    const [width = 0, height = 1] = BOTTLE_PHOTO_RATIO.split("/").map(Number);
+    for (const scent of SCENTS) {
+      const asset = IMAGES[scent.image];
+      expect(asset.width / asset.height / (width / height), scent.name).toBeCloseTo(1, 3);
+    }
   });
 
   it("only pairs scents that exist", () => {

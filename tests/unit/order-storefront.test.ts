@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { describe, expect, it } from "vitest";
-import { ORDER_COPY } from "@/content/order";
+import { GENERIC_PICTURE, ORDER_COPY } from "@/content/order";
 import {
   fitsOneParcel,
   MAX_ORDER_ML,
@@ -11,7 +11,6 @@ import {
   bottleVolumeMl,
   cartIdSchema,
   cartVolumeMl,
-  FALLBACK_PICTURE,
   isAcceptableCheckoutUrl,
   isPublicIp,
   lineFor,
@@ -27,6 +26,7 @@ import {
   type ProductsData,
   type ShopifyCart,
 } from "@/features/order/lib/storefront";
+import { SHOPIFY_CDN_ORIGIN, shopifyImageLoader } from "@/features/order/lib/shopify-image";
 import { addToCartFormSchema, changeLineFormSchema } from "@/features/order/schema";
 
 /*
@@ -37,21 +37,51 @@ import { addToCartFormSchema, changeLineFormSchema } from "@/features/order/sche
 
 const usd = (amount: string) => ({ amount, currencyCode: "USD" });
 
+interface Image {
+  url: string;
+  altText: string | null;
+  width: number | null;
+  height: number | null;
+}
+
+/** A photo as Shopify's CDN addresses one. */
+const photo = (file: string, overrides: Partial<Image> = {}): Image => ({
+  url: `https://cdn.shopify.com/s/files/1/0551/4566/0472/files/${file}?v=1765152000`,
+  altText: null,
+  width: 1600,
+  height: 1200,
+  ...overrides,
+});
+
 function variant(
   id: number,
   options: { name: string; value: string }[],
-  { price = "48.0", available = true } = {},
+  {
+    price = "48.0",
+    available = true,
+    image = null,
+  }: { price?: string; available?: boolean; image?: Image | null } = {},
 ) {
   return {
     id: `gid://shopify/ProductVariant/${String(id)}`,
     availableForSale: available,
     price: usd(price),
     selectedOptions: options,
+    image,
   };
 }
 
+/**
+ * Products as the Storefront API answers. As on Shopify, a variant with no
+ * photo of its own answers with its product's main one.
+ */
 function products(
-  nodes: { title: string; variants: ReturnType<typeof variant>[]; more?: boolean }[],
+  nodes: {
+    title: string;
+    variants: ReturnType<typeof variant>[];
+    more?: boolean;
+    main?: Image;
+  }[],
   more = false,
 ): ProductsData {
   return {
@@ -59,7 +89,11 @@ function products(
       pageInfo: { hasNextPage: more },
       nodes: nodes.map((p) => ({
         title: p.title,
-        variants: { pageInfo: { hasNextPage: p.more ?? false }, nodes: p.variants },
+        featuredImage: p.main ? { url: p.main.url } : null,
+        variants: {
+          pageInfo: { hasNextPage: p.more ?? false },
+          nodes: p.variants.map((v) => ({ ...v, image: v.image ?? p.main ?? null })),
+        },
       })),
     },
   };
@@ -183,7 +217,7 @@ describe("bottle sizes and the one-parcel limit", () => {
 
 describe("the catalog", () => {
   it("matches one product's Scent option to /scents, in /scents order, with each bottle's photo", () => {
-    const { catalog, hidden, unknownScents } = toCatalog(
+    const { catalog, hidden, withShopifyPhoto, withGenericPicture } = toCatalog(
       products([
         {
           title: "Heirloom Eau de Parfum",
@@ -195,15 +229,18 @@ describe("the catalog", () => {
       ]),
     );
     expect(hidden).toEqual([]);
-    expect(unknownScents).toEqual([]);
+    expect(withShopifyPhoto).toEqual([]);
+    expect(withGenericPicture).toEqual([]);
     expect(catalog.items.map((i) => i.name)).toEqual(["Saffron Amber", "Golden Vanilla"]);
-    expect(catalog.items[0]).toMatchObject({
+    expect(catalog.items[0]).toEqual({
       variantId: "gid://shopify/ProductVariant/1",
+      name: "Saffron Amber",
       sizeLabel: "50 mL",
       volumeMl: 50,
       price: "$48.00",
       available: true,
       picture: "bottle-saffron-amber",
+      photo: null,
       pictureAlt: "Saffron Amber bottle",
     });
     expect(catalog.showSize).toBe(false);
@@ -217,7 +254,7 @@ describe("the catalog", () => {
   });
 
   it("names any other option, so no two bottles share a label", () => {
-    const { catalog, unknownScents } = toCatalog(
+    const { catalog, withGenericPicture } = toCatalog(
       products([
         // The scents under an option not named Scent.
         {
@@ -247,11 +284,14 @@ describe("the catalog", () => {
     ]);
     // Still Golden Vanilla's bottle; the others can't be matched, and are logged.
     expect(catalog.items[0]?.picture).toBe("bottle-golden-vanilla");
-    expect(unknownScents).toEqual(["Eau de Parfum — Citrus Rose", "Eau de Parfum — Ivory Petals"]);
+    expect(withGenericPicture).toEqual([
+      "Eau de Parfum — Citrus Rose (no photo in Shopify)",
+      "Eau de Parfum — Ivory Petals (no photo in Shopify)",
+    ]);
   });
 
-  it("lists a scent the site doesn't know, last, with the generic picture", () => {
-    const { catalog, unknownScents } = toCatalog(
+  it("lists a scent the site doesn't know last, with the generic picture when Shopify has no photo of it", () => {
+    const { catalog, withShopifyPhoto, withGenericPicture } = toCatalog(
       products([
         { title: "Winter Ember", variants: [variant(9, [size("30 mL")])] },
         { title: "Berry Cloud", variants: [variant(7, [size("50 mL")], { available: false })] },
@@ -259,11 +299,13 @@ describe("the catalog", () => {
     );
     expect(catalog.items.map((i) => i.name)).toEqual(["Berry Cloud", "Winter Ember"]);
     expect(catalog.items[1]).toMatchObject({
-      picture: FALLBACK_PICTURE,
+      picture: GENERIC_PICTURE,
+      photo: null,
       pictureAlt: ORDER_COPY.genericPictureAlt,
     });
     expect(catalog.items[0]?.available).toBe(false);
-    expect(unknownScents).toEqual(["Winter Ember"]);
+    expect(withShopifyPhoto).toEqual([]);
+    expect(withGenericPicture).toEqual(["Winter Ember (no photo in Shopify)"]);
     expect(catalog.showSize).toBe(true);
   });
 
@@ -306,6 +348,270 @@ describe("the catalog", () => {
         products([{ title: "Citrus Rose", variants: [variant(5, [size("50 mL")])], more: true }]),
       ).truncated,
     ).toBe(true);
+  });
+});
+
+describe("photos from Shopify", () => {
+  const ember = photo("winter-ember.jpg", { width: 1008, height: 889 });
+
+  it("shows a scent the site has no photograph of with its own photo from Shopify", () => {
+    // A product per scent: its main photo is the scent's, given to every variant.
+    const { catalog, withShopifyPhoto, withGenericPicture } = toCatalog(
+      products([{ title: "Winter Ember", main: ember, variants: [variant(9, [size("30 mL")])] }]),
+    );
+    expect(catalog.items[0]).toMatchObject({
+      name: "Winter Ember",
+      photo: { url: ember.url, width: 1008, height: 889 },
+      pictureAlt: "Winter Ember bottle",
+    });
+    expect(withShopifyPhoto).toEqual(["Winter Ember"]);
+    expect(withGenericPicture).toEqual([]);
+  });
+
+  it("describes the photo with its alt text from Shopify, when it has some", () => {
+    const altOf = (altText: string | null) =>
+      toCatalog(
+        products([
+          {
+            title: "Winter Ember",
+            variants: [variant(9, [size("30 mL")], { image: { ...ember, altText } })],
+          },
+        ]),
+      ).catalog.items[0]?.pictureAlt;
+    expect(altOf("  Winter Ember beside a lit candle ")).toBe("Winter Ember beside a lit candle");
+    expect(altOf("   ")).toBe("Winter Ember bottle");
+    expect(altOf(null)).toBe("Winter Ember bottle");
+  });
+
+  it("keeps the site's own photograph of a scent it knows, whatever Shopify holds", () => {
+    const { catalog, withShopifyPhoto } = toCatalog(
+      products([
+        {
+          title: "Saffron Amber",
+          variants: [variant(1, [size("50 mL")], { image: photo("saffron.jpg") })],
+        },
+      ]),
+    );
+    expect(catalog.items[0]).toMatchObject({
+      picture: "bottle-saffron-amber",
+      photo: null,
+      pictureAlt: "Saffron Amber bottle",
+    });
+    expect(withShopifyPhoto).toEqual([]);
+  });
+
+  const MAIN_PHOTO =
+    "its photo is its product's main one, which Shopify shows for any variant without its own";
+
+  it("passes over the main photo of a product holding several scents, which no scent may own", () => {
+    // Every other scent has a photo of its own, so only Cedar Smoke shows the
+    // main photo — a group shot Shopify fills in because it was given none.
+    const { catalog, withShopifyPhoto, withGenericPicture } = toCatalog(
+      products([
+        {
+          title: "Eau de Parfum",
+          main: photo("group.jpg"),
+          variants: [
+            variant(1, [scent("Saffron Amber"), size("50 mL")], { image: photo("saffron.jpg") }),
+            variant(2, [scent("Golden Vanilla"), size("50 mL")], { image: photo("vanilla.jpg") }),
+            variant(3, [scent("Cedar Smoke"), size("50 mL")]),
+          ],
+        },
+      ]),
+    );
+    expect(catalog.items[2]).toMatchObject({
+      name: "Cedar Smoke",
+      picture: GENERIC_PICTURE,
+      photo: null,
+      pictureAlt: ORDER_COPY.genericPictureAlt,
+    });
+    expect(withShopifyPhoto).toEqual([]);
+    expect(withGenericPicture).toEqual([`Cedar Smoke (${MAIN_PHOTO})`]);
+
+    // Its own photo, given to it, but also the product's main one: Shopify
+    // shows it for every variant without a photo, so it still can't be told apart.
+    const ownButMain = photo("cedar-smoke.jpg");
+    const report = toCatalog(
+      products([
+        {
+          title: "Eau de Parfum",
+          main: ownButMain,
+          variants: [
+            variant(1, [scent("Saffron Amber"), size("50 mL")]),
+            variant(3, [scent("Cedar Smoke"), size("50 mL")], { image: ownButMain }),
+          ],
+        },
+      ]),
+    );
+    expect(report.catalog.items[1]?.photo).toBeNull();
+    expect(report.withGenericPicture).toEqual([`Cedar Smoke (${MAIN_PHOTO})`]);
+  });
+
+  it("passes over a photo another scent shows too", () => {
+    // Two products, one per scent, made with the same file.
+    const same = photo("bottle.jpg");
+    const twoProducts = toCatalog(
+      products([
+        { title: "Cedar Smoke", main: same, variants: [variant(1, [size("50 mL")])] },
+        { title: "Winter Ember", main: same, variants: [variant(2, [size("30 mL")])] },
+      ]),
+    );
+    expect(twoProducts.catalog.items.map((i) => i.photo)).toEqual([null, null]);
+    expect(twoProducts.withGenericPicture).toEqual([
+      "Cedar Smoke (shares its photo in Shopify with Winter Ember)",
+      "Winter Ember (shares its photo in Shopify with Cedar Smoke)",
+    ]);
+
+    // One product, two scents given the same photo.
+    const oneProduct = toCatalog(
+      products([
+        {
+          title: "Eau de Parfum",
+          main: photo("group.jpg"),
+          variants: [
+            variant(1, [scent("Cedar Smoke"), size("50 mL")], { image: same }),
+            variant(2, [scent("Winter Ember"), size("50 mL")], { image: same }),
+          ],
+        },
+      ]),
+    );
+    expect(oneProduct.catalog.items.map((i) => i.photo)).toEqual([null, null]);
+    expect(oneProduct.withGenericPicture).toEqual([
+      "Cedar Smoke (shares its photo in Shopify with Winter Ember)",
+      "Winter Ember (shares its photo in Shopify with Cedar Smoke)",
+    ]);
+  });
+
+  it("knows one scent under a Scent option whatever its other options, case or spacing", () => {
+    const own = photo("winter-ember.jpg");
+    const { catalog, withShopifyPhoto, withGenericPicture } = toCatalog(
+      products([
+        {
+          title: "Eau de Parfum",
+          main: photo("group.jpg"),
+          variants: [
+            variant(
+              1,
+              [scent("Winter Ember"), size("50 mL"), { name: "Strength", value: "Extrait" }],
+              {
+                image: own,
+              },
+            ),
+            variant(
+              2,
+              [scent("winter  ember"), size("50 mL"), { name: "Strength", value: "EDP" }],
+              {
+                image: own,
+              },
+            ),
+            variant(3, [scent("Saffron Amber"), size("50 mL"), { name: "Strength", value: "EDP" }]),
+          ],
+        },
+      ]),
+    );
+    expect(catalog.items.slice(1).map((i) => [i.name, i.photo?.url])).toEqual([
+      ["Winter Ember — Extrait", own.url],
+      ["winter  ember — EDP", own.url],
+    ]);
+    expect(withShopifyPhoto).toEqual(["Winter Ember — Extrait", "winter  ember — EDP"]);
+    expect(withGenericPicture).toEqual([]);
+  });
+
+  it("counts other options as possibly the scent when there is no Scent option", () => {
+    // Scents under an option named something else: the product's photo can't be both's.
+    const misnamed = toCatalog(
+      products([
+        {
+          title: "Eau de Parfum",
+          main: photo("cedar-smoke.jpg"),
+          variants: [
+            variant(1, [{ name: "Fragrance", value: "Cedar Smoke" }, size("50 mL")]),
+            variant(2, [{ name: "Fragrance", value: "Winter Ember" }, size("50 mL")]),
+          ],
+        },
+      ]),
+    );
+    expect(misnamed.catalog.items.map((i) => i.photo)).toEqual([null, null]);
+    expect(misnamed.withGenericPicture).toEqual([
+      `Eau de Parfum — Cedar Smoke (${MAIN_PHOTO})`,
+      `Eau de Parfum — Winter Ember (${MAIN_PHOTO})`,
+    ]);
+    // A product per scent with a third option reads the same way, so its main
+    // photo is passed over too: the site can't tell the two apart.
+    const strengths = toCatalog(
+      products([
+        {
+          title: "Winter Ember",
+          main: ember,
+          variants: [
+            variant(1, [size("30 mL"), { name: "Strength", value: "Extrait" }]),
+            variant(2, [size("30 mL"), { name: "Strength", value: "EDP" }]),
+          ],
+        },
+      ]),
+    );
+    expect(strengths.catalog.items.map((i) => i.photo)).toEqual([null, null]);
+  });
+
+  it("shares a photo between the sizes of one scent, and between variants the page leaves off", () => {
+    const { catalog, withShopifyPhoto, hidden } = toCatalog(
+      products([
+        {
+          title: "Winter Ember",
+          variants: [
+            variant(9, [size("30 mL")], { image: ember }),
+            variant(10, [size("50 mL")], { image: ember }),
+            variant(11, [size("Gift set")], { image: ember }),
+          ],
+        },
+      ]),
+    );
+    expect(catalog.items.map((i) => i.photo?.url)).toEqual([ember.url, ember.url]);
+    expect(withShopifyPhoto).toEqual(["Winter Ember"]);
+    expect(hidden).toEqual(['Winter Ember — Winter Ember, Size "Gift set"']);
+  });
+
+  it("takes only a photo on Shopify's CDN, over https, with its size known", () => {
+    const tried = (image: Image) =>
+      toCatalog(
+        products([{ title: "Winter Ember", variants: [variant(9, [size("30 mL")], { image })] }]),
+      );
+    const refused = [
+      { ...ember, url: ember.url.replace("https:", "http:") },
+      { ...ember, url: "https://example.com/winter-ember.jpg" },
+      { ...ember, url: "https://cdn.shopify.com.example.com/winter-ember.jpg" },
+      { ...ember, url: "https://cdn.shopify.com:8443/winter-ember.jpg" },
+      { ...ember, url: "blob:https://cdn.shopify.com/0b1a2c3d-4e5f-6789-abcd-ef0123456789" },
+      { ...ember, url: ember.url.replace("https://", "https://user:secret@") },
+      { ...ember, url: ember.url.replace("https://", "https://user@") },
+      { ...ember, url: "not a url" },
+      { ...ember, width: null },
+      { ...ember, height: 0 },
+      { ...ember, width: 1008.5 },
+    ];
+    for (const image of refused) {
+      const report = tried(image);
+      expect(report.catalog.items[0]?.photo, JSON.stringify(image)).toBeNull();
+      expect(report.withGenericPicture).toEqual([
+        `Winter Ember (its photo isn't on Shopify's CDN (${SHOPIFY_CDN_ORIGIN}))`,
+      ]);
+    }
+    // The address as Shopify gave it, version and all; a host in capitals is the same host.
+    expect(tried(ember).catalog.items[0]?.photo?.url).toBe(ember.url);
+    expect(
+      tried({ ...ember, url: ember.url.replace("cdn.shopify.com", "CDN.Shopify.com") }).catalog
+        .items[0]?.photo?.url,
+    ).toBe(ember.url);
+  });
+
+  it("sizes a photo through Shopify's CDN, keeping its version", () => {
+    expect(shopifyImageLoader({ src: ember.url, width: 640, quality: 75 })).toBe(
+      `${ember.url}&width=640`,
+    );
+    // Asked again at another width, the width is replaced, not repeated.
+    expect(shopifyImageLoader({ src: `${ember.url}&width=640`, width: 1080 })).toBe(
+      `${ember.url}&width=1080`,
+    );
   });
 });
 

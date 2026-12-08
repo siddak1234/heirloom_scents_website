@@ -6,6 +6,13 @@ import type { ImageKey } from "@/content/media-manifest";
  * server/client line: no ids that carry a secret, no environment.
  */
 
+/** A photo uploaded to Shopify, on Shopify's CDN, at its original size. */
+export interface ShopifyPhoto {
+  readonly url: string;
+  readonly width: number;
+  readonly height: number;
+}
+
 /** One bottle on offer: a scent at a size, as Shopify sells it. */
 export interface CatalogItem {
   readonly variantId: string;
@@ -15,7 +22,11 @@ export interface CatalogItem {
   /** Already formatted, e.g. "$48.00". */
   readonly price: string;
   readonly available: boolean;
+  /** The site's photograph of the scent, or the generic one when the site has none. */
   readonly picture: ImageKey;
+  /** For a scent the site has no photograph of: its own photo in Shopify, shown instead. */
+  readonly photo: ShopifyPhoto | null;
+  /** Describes whichever of the two is shown. */
   readonly pictureAlt: string;
 }
 

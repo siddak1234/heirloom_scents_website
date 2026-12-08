@@ -1,4 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
+import { SHOPIFY_CDN_ORIGIN } from "@/features/order/lib/shopify-image";
 
 /**
  * Next 16 renamed `middleware` to `proxy`. It runs on the Node runtime only —
@@ -39,7 +40,12 @@ const BASE_DIRECTIVES = [
   `${SCRIPT_SRC} ${CALENDLY_ASSETS}`,
   // Tailwind and next/font emit inline style attributes.
   `style-src 'self' 'unsafe-inline' ${CALENDLY_ASSETS}`,
-  `img-src 'self' data: blob: ${CALENDLY_ASSETS}`,
+  /*
+   * Shopify's CDN, for the photo /order shows of a scent the site has no
+   * photograph of. Images only: Shopify's API is called from the server alone,
+   * so connect-src stays 'self'.
+   */
+  `img-src 'self' data: blob: ${CALENDLY_ASSETS} ${SHOPIFY_CDN_ORIGIN}`,
   "font-src 'self' data:",
   "connect-src 'self'",
   "form-action 'self'",

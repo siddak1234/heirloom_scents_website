@@ -72,7 +72,11 @@ const PAYLOAD_FIELDS = /* GraphQL */ `
   }
 `;
 
-/** Every product published to this storefront, with its variants. */
+/**
+ * Every product published to this storefront, with its variants. A variant's
+ * image is its own photo, or — Shopify fills it in — the product's main one,
+ * its featuredImage.
+ */
 export const ORDER_PRODUCTS_QUERY = /* GraphQL */ `
   query OrderProducts {
     products(first: 50) {
@@ -81,6 +85,9 @@ export const ORDER_PRODUCTS_QUERY = /* GraphQL */ `
       }
       nodes {
         title
+        featuredImage {
+          url
+        }
         variants(first: 100) {
           pageInfo {
             hasNextPage
@@ -95,6 +102,12 @@ export const ORDER_PRODUCTS_QUERY = /* GraphQL */ `
             selectedOptions {
               name
               value
+            }
+            image {
+              url
+              altText
+              width
+              height
             }
           }
         }

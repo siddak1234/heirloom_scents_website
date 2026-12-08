@@ -171,16 +171,18 @@ Checkout ── GET ──────────────> /order/checkout 
 browser follows ─────────────────────────────────────────────────────────────────> hosted checkout
 ```
 
-- **Only this server talks to Shopify**, with the Headless channel's private
-  token. The browser never does until it is sent to checkout, so the
-  Content-Security-Policy in `src/proxy.ts` needed no change, and no secret is
-  ever in the page.
+- **Only this server talks to Shopify's API**, with the Headless channel's
+  private token, and no secret is ever in the page. Before checkout the
+  browser loads one thing from Shopify: the photo of a scent `/scents` doesn't
+  name, from `cdn.shopify.com` — the only Shopify origin in the
+  Content-Security-Policy (`src/proxy.ts`), and for images only.
 - **Without both values** `/order` says "Opening soon", asks not to be indexed,
   is left out of the sitemap, and calls nothing. The deployment after both
   values are added opens it — no code change.
 - **What Shopify must hold** for a bottle to appear, and every setup step:
-  `docs/SHOPIFY.md`. Prices, stock and "Sold out" come from Shopify. The
-  scents' photographs and the `/scents` page are this site's own content.
+  `docs/SHOPIFY.md`. Prices, stock, "Sold out" and a new scent's photo come
+  from Shopify. The `/scents` scents' photographs and the `/scents` page are
+  this site's own content.
 - **One parcel per order.** Alcohol-based perfume ships by ground only, and the
   site caps every order at 16 fl oz (`src/content/order.ts`), reading each
   bottle's size from its Shopify "Size" option.
@@ -189,4 +191,6 @@ browser follows ─────────────────────�
   (`next.config.ts`).
 
 Failures log one line each, prefixed `[order]`, without the token or any cart
-id. `docs/SHOPIFY.md` has the table of what each one means.
+id. One info line names any scent shown with a photo from Shopify because
+`/scents` doesn't list it. `docs/SHOPIFY.md` has the table of what each one
+means.
