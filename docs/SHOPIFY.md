@@ -6,6 +6,25 @@ engines not to index it, and makes no call to Shopify. This page is everything
 left to do, in order: the Shopify account, the two values for Vercel, the DNS
 records, and the go-live checks.
 
+**In short**, in this order:
+
+1. **Before you start** — Vercel on Pro, Shopify Support's answers, and the
+   facts only you can supply.
+2. **A. The Shopify account** (A1–A41) — the store, payments, products, the
+   Headless channel, shipping, taxes, policies, email, checkout and test mode.
+   Two things to keep from it: the store's `<handle>.myshopify.com` address
+   (A2) and the private access token (A18).
+3. **B. The two values for Vercel** — those two, in Vercel → project
+   **heirloom-scents-website** → Settings → Environment Variables, as
+   `SHOPIFY_STORE_DOMAIN` (Config) and `SHOPIFY_STOREFRONT_PRIVATE_TOKEN`
+   (Secret). Never in the repository.
+4. **C. DNS records** — in Vercel → Domains → heirloomscents.com.
+5. **D. Going live** — test on a preview first (G0–G10), then switch
+   production on (G11–G14).
+
+A printable copy of this page is `docs/SHOPIFY.pdf`; `npm run docs:pdf`
+rebuilds it after an edit.
+
 Menu paths are Shopify's, Vercel's and Google's own wording as documented on
 2026-12-07. "(likely)" marks a path seen only in search results; "test on the
 preview" marks behaviour Shopify does not document.
