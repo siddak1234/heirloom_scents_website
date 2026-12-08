@@ -78,7 +78,9 @@ The site shows the scents and holds the cart.
       relies on.
 - [ ] **Ask Shopify Support**, before setting up payments:
   1. Is alcohol-based perfume allowed on Shopify Payments, and on the Shop
-     channel?
+     channel? Shop bars "hazardous and non-shippable materials", Shopify's
+     dangerous-goods page lists perfume, and Managed tax mode (A7) needs
+     every product on Shop.
   2. Are orders from a Headless storefront covered by "US sales tax managed by
      Shopify"?
   3. Where is PayPal Wallet switched on for a US store?
@@ -127,7 +129,9 @@ The site shows the scents and holds the cart.
       password manager.
 - [ ] **A6. Choose Basic.** Settings → Plan → Change plan (likely) → Basic,
       $39 a month or $29 a month billed yearly. Card for Shopify's own bills:
-      Settings → Billing → Billing profile → Payment methods.
+      Settings → Billing → Billing profile → Payment methods. Shopify's 1%
+      back on sales, as credit on its bill, counts only the six months after
+      the first plan invoice — so choose the plan close to launch.
 - [ ] **A7. Check the tax mode.** Settings → Taxes and duties → United
       States. New stores may start in **Managed** mode: Shopify collects and
       remits tax, but PayPal can't be used, and every product must be on the
@@ -204,7 +208,8 @@ The site reads products straight from Shopify, so these rules matter:
 - [ ] **A16. Install Headless.** apps.shopify.com/headless (free, made by
       Shopify) → install → **Create storefront**, named e.g.
       "heirloomscents.com". If it isn't under Sales channels, search "Headless"
-      in the admin. Basic allows one headless storefront.
+      in the admin. The pricing page's "1" headless storefront on Basic
+      counts Hydrogen storefronts; this channel allows up to 100.
 - [ ] **A17. Permissions.** Sales channels → Headless → your storefront →
       Manage API access → beside Storefront API, **Manage** → Storefront API
       permissions → edit. Allow these three, then Save:
@@ -259,18 +264,47 @@ never abroad.
 - [ ] **A26. Leave the add-to-cart limit alone.** Settings → Checkout →
       Advanced preferences → Add-to-cart limit limits each scent separately,
       not the order. The site enforces the 16 fl oz order limit itself.
-- [ ] **A27. Outside Shopify, before the first parcel.** Shopify's own USPS
-      labels can't carry hazardous materials.
-  - Labels: **Pirate Ship** (has a hazmat checkbox and marks the Shopify order
-    fulfilled with tracking) or **USPS Click-N-Ship** (asks a hazmat question;
-    you mark orders fulfilled yourself). Declare hazmat on every label.
+- [ ] **A27. Labels, outside Shopify.** Perfume is a hazardous material,
+      and Shopify's own labels can't carry one: its USPS and FedEx pages say
+      so, and its UPS labels have no hazmat option. That covers its return
+      labels and Shopify Flow's automatic label buying too. So Shopify's
+      label discounts and label insurance don't apply here; USPS Ground
+      Advantage includes $100 of insurance itself.
+  - Buy labels in **Pirate Ship** (by its own help: a hazmat checkbox, and it
+    marks the Shopify order fulfilled with tracking; in Pirate Ship, choose
+    whether it or Shopify emails the buyer) or **USPS Click-N-Ship** (its
+    hazmat step names perfume; it imports a Shopify order export, and you add
+    the tracking in Shopify). Declare hazmat on every label, return labels
+    too. Don't add both signature confirmation and insurance to one parcel:
+    USPS forbids combining extra services on hazmat.
+  - Every ground hazmat parcel needs one of "Address Service Requested",
+    "Forwarding Service Requested" or "Return Service Requested" ("Change
+    Service Requested" isn't allowed). Check the first printed label shows
+    one, or add it.
   - Packing (USPS PI 3A): a secure screw cap, cushioning that absorbs leaks,
     sealed inner packaging, a rigid outer box (200 lb burst or 32 ECT), no
     Priority Mail boxes.
   - Marks: the DOT Limited Quantity mark (the version without a "Y") on the
-    address side, and orientation arrows on two opposite sides.
-  - Hand parcels over at a USPS counter; staff apply their own hazmat label.
+    address side, at least 100 mm a side (50 mm on a small box). Once a
+    parcel holds more than 4 oz of liquid, orientation arrows on two opposite
+    sides, with the caps up.
+  - Hand parcels over at a USPS counter, or book a USPS Package Pickup and
+    tick its HAZMAT choice. Keep several together, apart from other mail, in
+    a container marked "HAZMAT".
   - Count the bottles before buying each label.
+  - **Each order:** buy its label, then Orders → the order → **Mark as
+    fulfilled** → paste the **Tracking number** (or scan the label's barcode
+    in the Shopify app) → turn on **Notify customer** → Mark as fulfilled.
+    The buyer gets Shopify's shipping email with a Track with Shop link, and
+    Shop and the order status page follow the parcel. Pirate Ship does this
+    itself; check the first order. In Click-N-Ship, leave "Send recipient
+    tracking notifications" off, so the buyer gets one email, not two.
+  - Keep fulfillment manual, the default: Settings → General → Order
+    processing → leave "Automatically fulfill the order's line items" off.
+    Otherwise orders are marked shipped before any label exists.
+  - Orders placed in the Shop app or an AI chat go straight to Shopify's
+    checkout, without the site's 16 fl oz check. Ship one over 16 fl oz as
+    several parcels.
 
 ### Stage 6 — Taxes
 
@@ -288,7 +322,13 @@ never abroad.
 
 - [ ] **A30. Written policies.** Settings → Policies:
   - Refund: the return deadline, the return address, who pays return
-    shipping.
+    shipping — and how perfume comes back. Shopify's return labels can't carry
+    hazmat. Either attach a hazmat-declared label bought outside Shopify
+    (Orders → the order → Return → **Upload a return label**), which the buyer
+    must pack and mark as in A27, or take no returns: on this page, under
+    **Return and cancellation rules**, set the return window to **No
+    returns**. Marking perfume a final sale instead would also stop buyers
+    asking to cancel an order.
   - Shipping: ground only, where you ship, how long you take to ship.
   - Privacy, Terms of service, Contact information (email, phone, address).
 
@@ -350,8 +390,9 @@ come from `store+123@shopifyemail.com`.
 - [ ] **A41.** Settings → Payments → Shopify Payments → Manage → Test mode →
       Enable test mode → Save. Test card `4242 4242 4242 4242` succeeds,
       `4000 0000 0000 0002` is declined; any future expiry, a 3-digit CVV, a
-      two-word name. Don't buy shipping labels for test orders — they are
-      charged.
+      two-word name. Don't fulfill test orders: a label bought for one is
+      charged. Pirate Ship imports unfulfilled orders, test ones too — buy
+      nothing for them there.
 
 ---
 
@@ -468,7 +509,10 @@ forwarding service is needed.
 - [ ] **G13.** Optional: buy the cheapest bottle with a real card and refund
       it. Card fees are not returned on a refund.
 - [ ] **G14. First week:** Shopify Orders and payouts; Vercel Logs (kept a day
-      on Pro); the Comptroller's letter with your filing schedule.
+      on Pro); the Comptroller's letter with your filing schedule. On the
+      first real parcel: the order shows fulfilled with its tracking, the
+      buyer got one shipping email, and the order status page shows USPS's
+      live status.
 
 **To close the shop again** at any point: remove the two Production values in
 Vercel and redeploy — `/order` goes back to "Opening soon". Don't use Vercel's
@@ -554,9 +598,19 @@ Checked 2026-12-07. Shopify: <https://www.shopify.com/pricing>,
 <https://help.shopify.com/en/manual/checkout-settings/add-to-cart-limit>,
 <https://shopify.dev/changelog/new-unlisted-product-status>,
 <https://shopify.dev/docs/storefronts/headless/building-with-the-storefront-api/cart/cart-warnings>,
-<https://shopify.dev/docs/api/storefront/latest/objects/ProductVariant>
+<https://shopify.dev/docs/api/storefront/latest/objects/ProductVariant>,
+<https://help.shopify.com/en/manual/fulfillment/fulfilling-orders/shipping-labels/shipping-carriers/fedex>,
+<https://help.shopify.com/en/manual/fulfillment/fulfilling-orders/single-fulfillment>,
+<https://help.shopify.com/en/manual/checkout-settings/order-processing>,
+<https://help.shopify.com/en/manual/fulfillment/managing-orders/returns/return-rules>,
+<https://help.shopify.com/en/manual/fulfillment/managing-orders/returns/creating-returns>,
+<https://help.shopify.com/en/manual/online-sales-channels/shop/eligibility/prohibited-products>,
+<https://help.shopify.com/en/manual/compliance/legal/shipping-dangerous-goods>,
+<https://help.shopify.com/en/manual/your-account/manage-billing/offers>,
+<https://changelog.shopify.com/posts/buy-shipping-labels-automatically-with-shopify-flow>
 (checked 2026-12-08). USPS:
-Publication 52 (PI 3A, §§323, 336, 612), Notice 123,
+Publication 52 (PI 3A, §§223, 323, 325, 329, 336, 612), Notice 123,
+<https://tools.usps.com/schedule-pickup-steps.htm>,
 <https://news.usps.com/2025/12/03/when-it-comes-to-shipping-this-item-these-precautions-make-scents/>.
 Texas: <https://comptroller.texas.gov/taxes/permit/>. Vercel:
 <https://vercel.com/docs/environment-variables>,
