@@ -23,6 +23,7 @@
     "knip": "knip",
     "verify": "npm run typecheck && npm run lint && npm run format:check && npm run test && npm run audit:tokens && npm run audit:reuse && npm run audit:assets && npm run knip && npm run build && npm run audit:bundle",
     "preview": "node scripts/preview.mjs",
+    "docs:pdf": "node scripts/build-shopify-pdf.mjs",
     "media:manifest": "node scripts/build-media-manifest.mjs && prettier --write src/content/media-manifest.ts"
   },
   "dependencies": {

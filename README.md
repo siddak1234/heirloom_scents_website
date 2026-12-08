@@ -30,20 +30,21 @@ See [Deployment](docs/DEPLOYMENT.md) and [Shopify setup](docs/SHOPIFY.md).
 
 ## Scripts
 
-| Script                            | Does                                                                       |
-| --------------------------------- | -------------------------------------------------------------------------- |
-| `npm run dev`                     | Development server                                                         |
-| `npm run build`                   | Production build                                                           |
-| `npm run verify`                  | typecheck → lint → format → unit → audits → build → bundle audit           |
-| `npm test`                        | Unit tests                                                                 |
-| `npm run e2e`                     | Playwright across four viewports                                           |
-| `npm run audit:tokens`            | Fails if a raw colour appears outside the token layer                      |
-| `npm run audit:reuse`             | Fails if a class string is duplicated across files                         |
-| `npm run audit:bundle`            | Fails if server-only code reaches a client chunk                           |
-| `npm run audit:assets`            | Fails if an asset is stranded on disk or missing from disk                 |
-| `npm run knip`                    | Unused files, exports and dependencies                                     |
-| `npm run media:manifest`          | Regenerates the media manifest after adding or replacing an asset          |
-| `npm run preview <url> <out.png>` | Screenshots a route; reports overflow, invisible elements, failed requests |
+| Script                            | Does                                                                        |
+| --------------------------------- | --------------------------------------------------------------------------- |
+| `npm run dev`                     | Development server                                                          |
+| `npm run build`                   | Production build                                                            |
+| `npm run verify`                  | typecheck → lint → format → unit → audits → build → bundle audit            |
+| `npm test`                        | Unit tests                                                                  |
+| `npm run e2e`                     | Playwright across four viewports                                            |
+| `npm run audit:tokens`            | Fails if a raw colour appears outside the token layer                       |
+| `npm run audit:reuse`             | Fails if a class string is duplicated across files                          |
+| `npm run audit:bundle`            | Fails if server-only code reaches a client chunk                            |
+| `npm run audit:assets`            | Fails if an asset is stranded on disk or missing from disk                  |
+| `npm run knip`                    | Unused files, exports and dependencies                                      |
+| `npm run media:manifest`          | Regenerates the media manifest after adding or replacing an asset           |
+| `npm run preview <url> <out.png>` | Screenshots a route; reports overflow, invisible elements, failed requests  |
+| `npm run docs:pdf`                | Rebuilds `docs/SHOPIFY.pdf`, the printable Shopify guide, from its Markdown |
 
 ## Routes
 
@@ -61,7 +62,7 @@ See [Deployment](docs/DEPLOYMENT.md) and [Shopify setup](docs/SHOPIFY.md).
 
 - [Architecture](docs/ARCHITECTURE.md) — layers, tokens, how booking reaches Calendly
 - [Deployment](docs/DEPLOYMENT.md) — Vercel setup and every environment variable
-- [Shopify setup](docs/SHOPIFY.md) — the owner's checklist: Shopify, the two Vercel values, DNS, going live
+- [Shopify setup](docs/SHOPIFY.md) — the owner's checklist: Shopify, the two Vercel values, DNS, going live; printable as [docs/SHOPIFY.pdf](docs/SHOPIFY.pdf)
 - [Design parity](docs/DESIGN-PARITY.md) — every intentional deviation, with reasons
 - [Assets](docs/ASSETS.md) — which imagery is real and how to replace the rest
 - [Revamp plan](docs/REVAMP-PLAN.md) — the contract this redesign was ported to
