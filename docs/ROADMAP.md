@@ -122,7 +122,7 @@ domain. Shopify Plus (from $2,300 a month) is not needed for that.
 > Quantity shipment (the mark that replaced ORM-D in 2021), and never abroad.
 > Shopify's own USPS labels can't carry hazardous materials, so labels come from
 > Pirate Ship or USPS Click-N-Ship; Shopify's shipping zones limit where it
-> ships. `docs/SHOPIFY.md` Stage 5 has the rules.
+> ships. `docs/SHOPIFY.md` A6 sets the zone and the rate.
 
 ### 3. Social icons: Instagram only — DONE
 
@@ -222,21 +222,14 @@ them.
 
 ### Shopify side — `docs/SHOPIFY.md`
 
-- [ ] Basic account; Shopify Payments (Apple Pay, Google Pay and Shop Pay are
-      each switched on; PayPal Wallet with Venmo comes inside Payments, but not
-      in "Managed" tax mode)
-- [ ] Products: Active, a "Scent" and a "Size" option, published to the
-      Headless storefront
-- [ ] Headless channel: three permissions, the private token into Vercel
-- [ ] Shipping: ground only, the 48 states and DC, a flat rate; hazmat labels
-      from Pirate Ship or Click-N-Ship, never Shopify's own
-- [ ] Texas sales and use tax permit; Texas collection in Shopify
-- [ ] Policies: refund, shipping, privacy, terms, contact
-- [ ] Email: `hello@` as a Google Workspace alias, DMARC, Google SPF and DKIM,
-      the sender address, Shopify's domain authentication
-- [ ] Checkout branding; `checkout.heirloomscents.com`
-- [ ] Vercel on Pro before taking payments — Hobby is non-commercial only
-- [ ] Test order on a preview, then the Production values
+- [ ] Shopify (A1–A11): the Basic plan and store details; Shopify Payments; the
+      Headless channel, its three permissions and private token; the product
+      with Scent and Size options, published to Headless; the redirect theme;
+      a flat US rate; Texas tax; policies; checkout branding and the sender
+      email; `checkout.heirloomscents.com`; a test order, then launch
+- [ ] Vercel (B1–B4): the DNS records (two CAA, the checkout CNAME, email
+      authentication, DMARC); the two values for Preview, a preview test, then
+      Production
 
 ---
 
